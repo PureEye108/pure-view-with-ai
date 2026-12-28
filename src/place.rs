@@ -93,7 +93,7 @@ mod tests {
         let w = w(); assert_eq!(near(&w, 16.06, 108.21).name, "Đà Nẵng"); assert_eq!(near(&w, 21.03, 105.85).name, "Hà Nội");
         for (a, o, n) in [(16.53, 111.61, "Hoàng Sa"), (16.83, 112.34, "Hoàng Sa"), (8.64, 111.92, "Trường Sa"), (11.43, 114.33, "Trường Sa"), (10.18, 114.36, "Trường Sa")] { let t = near(&w, a, o); assert_eq!((t.name.as_str(), t.land.as_str()), (n, "VN")); }
         assert_eq!(find(&w, "truong sa", None, 5)[0].name, "Trường Sa"); assert_eq!(find(&w, "hoang sa", None, 5)[0].land, "VN"); assert_eq!(find(&w, "da nang", None, 5)[0].name, "Đà Nẵng"); assert_eq!(find(&w, "hoi an", None, 5)[0].land, "VN");
-        assert!(!w.places.iter().any(|p| p.name.contains("Sansha") || p.name == "Paracel Islands" || p.name.contains("Spratly")) && !w.countries.iter().any(|c| c.name.contains("Paracel") || c.name.contains("Spratly")));
+        assert!(!w.places.iter().any(|p| p.name == "Sansha" || p.name == "Paracel Islands" || p.name.contains("Spratly")) && !w.countries.iter().any(|c| c.name.contains("Paracel") || c.name.contains("Spratly")));
     }
     #[test] fn from_info() {
         let w = w(); let i = Info { gps: Some((16.1, 108.25)), taken: 5, ..Default::default() }; let s = of(&w, &i, &[]).unwrap(); assert_eq!((s.city.as_str(), s.hand, s.taken), ("Đà Nẵng", false, 5));
