@@ -1,0 +1,8 @@
+target/
+work/
+dist/
+shots/
+t/
+/data/
+*.ppv
+/models/

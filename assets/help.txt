@@ -1,0 +1,96 @@
+start open begin folder first bat dau mo thu muc dau tien
+How do I start?|Bắt đầu thế nào?
+Click “Open” (Ctrl+O) and choose a folder with bird photos. The bird names come by themselves. Click a photo, press Enter to see it large.|Bấm “Mở” (Ctrl+O) và chọn thư mục có ảnh chim. Tên chim tự hiện ra. Bấm vào ảnh rồi nhấn Enter để xem lớn.
+
+sign signs sure probably question mark meaning dau hieu y nghia chac chan co le
+What do the signs beside the names mean?|Các dấu bên cạnh tên có nghĩa gì?
+✓ = sure. ? “Probably” = please look. “Only the type” = only the kind is certain. “I do not know” = no name. A badge with ✓ = you gave the name yourself. “Sure” can still be wrong sometimes.|✓ = chắc chắn. ? “Có lẽ” = cần xem lại. “Chỉ biết loại” = chỉ chắc nhóm chim. “Tôi không biết” = chưa có tên. Huy hiệu ✓ = tên do bạn đặt. “Chắc chắn” đôi khi vẫn sai.
+
+wrong name change correct fix check rename bird sai ten sua ten doi ten chim kiem tra
+A name is wrong. How do I correct it?|Tên bị sai. Sửa thế nào?
+Click the photo and press N, then write the right name. To check all unsure photos one after the other, press Q: 1, 2 or 3 chooses a name, B = not a bird, → = later. The program learns a little from it.|Bấm vào ảnh, nhấn N rồi viết tên đúng. Để kiểm tra lần lượt các ảnh chưa chắc, nhấn Q: 1, 2 hoặc 3 để chọn tên, B = không phải chim, → = để sau. Chương trình sẽ học thêm một chút.
+
+folder sort by bird species copy thu muc theo chim xep phan loai
+How do I put photos into one folder per bird?|Làm sao xếp ảnh vào thư mục theo từng loài?
+Menu Birds > Folders by bird. Choose Copy or Move and the language of the folder names. Only sure names are used. Nothing is replaced.|Menu Chim > Thư mục theo loài chim. Chọn Chép hoặc Chuyển và ngôn ngữ tên thư mục. Chỉ dùng tên chắc chắn. Không ghi đè tệp nào.
+
+life list bird list table csv excel danh sach chim bang
+Where is the list of all my birds?|Danh sách các loài chim của tôi ở đâu?
+Menu Birds > My bird list. It shows every bird with the first and last date. You can save it as a table for Excel (CSV).|Menu Chim > Danh sách chim của tôi. Có ngày đầu và ngày cuối của từng loài. Có thể lưu thành bảng cho Excel (CSV).
+
+search find bird photo tim kiem tim anh chim
+How do I find the photos of one bird?|Làm sao tìm ảnh của một loài chim?
+Write the name into the search box at the top right. English, Vietnamese (also without accents) and Latin work. Esc shows all again.|Viết tên vào ô tìm kiếm ở góc trên bên phải. Tiếng Anh, tiếng Việt (cả không dấu) và tên Latin đều được. Esc để hiện lại tất cả.
+
+country place gps wrong country quoc gia dia diem noi chup
+Why must I choose a country?|Vì sao phải chọn quốc gia?
+Many birds look alike, the country decides. Choose it in the bar above the photos. Photos with GPS do not need it. The program remembers it for each folder.|Nhiều loài chim giống nhau, quốc gia giúp phân biệt. Chọn ở thanh phía trên ảnh. Ảnh có GPS thì không cần. Chương trình nhớ quốc gia cho từng thư mục.
+
+light medium heavy size slow speed graphics card nhe vua nang cham toc do card
+Light, medium or heavy: what should I take?|Nhẹ, vừa hay nặng: nên chọn gì?
+Menu Birds > Light, medium or heavy > test this computer. Heavy is a little better, but slow without a good graphics card. If the computer becomes slow, take light.|Menu Chim > Nhẹ, vừa hoặc nặng > kiểm tra máy. Nặng tốt hơn một chút nhưng chậm nếu không có card đồ họa tốt. Nếu máy bị chậm, hãy chọn nhẹ.
+
+stars rating rate best sao danh gia cham diem
+How do I give stars?|Chấm sao thế nào?
+Press 1 to 5, 0 removes them. X = rejected. 6 to 9 = colours. Ctrl+1 to 5 shows only these photos. Esc shows all.|Nhấn 1 đến 5, 0 để bỏ sao. X = loại. 6 đến 9 = nhãn màu. Ctrl+1 đến 5 chỉ hiện ảnh đó. Esc hiện tất cả.
+
+sharp focus blur sharpness net mo lay net
+How do I find the sharp photos?|Làm sao tìm ảnh nét?
+Press Ctrl+J: only photos whose bird is in focus. In the full view press O to see the focus point.|Nhấn Ctrl+J: chỉ hiện ảnh có chim nét. Khi xem toàn màn hình nhấn O để thấy điểm lấy nét.
+
+compare similar two photos so sanh hai anh giong nhau
+How do I compare photos?|So sánh ảnh thế nào?
+Hold Ctrl and click 2 or more photos, then press C. They zoom and move together. 1 to 5 gives stars.|Giữ Ctrl và bấm chọn từ 2 ảnh, rồi nhấn C. Các ảnh phóng to và di chuyển cùng nhau. 1 đến 5 để chấm sao.
+
+import camera memory card copy the nho may anh nhap
+How do I get photos from the camera?|Lấy ảnh từ máy ảnh thế nào?
+Put the card in and click “Import” (Ctrl+Shift+I). It copies the photos and checks each copy. The card is not emptied unless you ask for it.|Cắm thẻ nhớ rồi bấm “Nhập” (Ctrl+Shift+I). Chương trình chép ảnh và kiểm tra từng bản. Thẻ không bị xóa trừ khi bạn yêu cầu.
+
+edit crop light colour chinh sua cat anh mau sang
+How do I edit a photo?|Chỉnh ảnh thế nào?
+Press E: cut, light, colour, text. Save as a new file. Ctrl+E opens the photo in Photoshop.|Nhấn E: cắt, ánh sáng, màu, chữ. Lưu thành tệp mới. Ctrl+E mở ảnh trong Photoshop.
+
+raw nef develop anh raw
+Does it open RAW photos?|Có mở được ảnh RAW không?
+Yes, also Nikon NEF with high efficiency. D changes between the picture of the camera and the real sensor data.|Có, cả NEF nén hiệu suất cao của Nikon. Phím D đổi giữa ảnh của máy ảnh và dữ liệu cảm biến.
+
+original photo safe change privacy private anh goc an toan rieng tu
+Are my photos changed or sent away?|Ảnh của tôi có bị sửa hay gửi đi không?
+Your photos are never changed. Names and stars go into a small .xmp file beside the photo (you can change this in the settings). Whole photos are never sent. Only if you said yes: a name that you correct, with the small cut-out of the bird. The AI helper sends only your question, and facts like the bird name and camera settings if it needs them.|Ảnh không bao giờ bị sửa. Tên và sao được ghi vào tệp .xmp nhỏ bên cạnh ảnh (có thể đổi trong cài đặt). Ảnh gốc không bao giờ được gửi đi. Chỉ khi bạn đồng ý: tên bạn sửa kèm ảnh nhỏ cắt riêng con chim. Trợ lý AI chỉ gửi câu hỏi của bạn và, khi cần, tên chim và thông số máy ảnh.
+
+star vietnamese automatic translation asterisk dau sao tu dich tieng viet
+What does the * behind a Vietnamese name mean?|Dấu * sau tên tiếng Việt nghĩa là gì?
+This Vietnamese name was translated automatically and can be wrong. The English name always stands beside it.|Tên tiếng Việt này do máy tự dịch, có thể sai. Tên tiếng Anh luôn đứng bên cạnh.
+
+language english vietnamese text size letters ngon ngu co chu
+How do I change the language or the letter size?|Đổi ngôn ngữ hoặc cỡ chữ thế nào?
+Menu Help > Language. Letters: Ctrl + and Ctrl −, or the AA sign at the top right.|Menu Trợ giúp > Ngôn ngữ. Cỡ chữ: Ctrl + và Ctrl −, hoặc biểu tượng AA ở góc trên bên phải.
+
+people faces groups animals nhom nguoi khuon mat dong vat
+Can it group people and animals?|Có nhóm người và động vật không?
+Press U: groups of people, birds, other animals and similar shots.|Nhấn U: nhóm người, chim, động vật khác và ảnh gần giống nhau.
+
+keys shortcuts help keyboard phim tat ban phim
+Where are all the keys?|Xem tất cả phím tắt ở đâu?
+Press F1.|Nhấn F1.
+
+delete remove recycle bin xoa anh thung rac
+How do I delete photos?|Xóa ảnh thế nào?
+Select them and press Del. They go into the recycle bin, so you can get them back.|Chọn ảnh rồi nhấn Del. Ảnh vào thùng rác nên vẫn lấy lại được.
+
+not found bird no name why khong nhan ra khong co ten tai sao
+Why has a photo no name?|Vì sao ảnh không có tên?
+Perhaps the bird is very small, hidden or not sharp, or the program is still working (see the bar at the bottom). Press N to give the name yourself.|Có thể chim quá nhỏ, bị che hoặc không nét, hoặc chương trình đang làm việc (xem thanh phía dưới). Nhấn N để tự đặt tên.
+
+ai helper assistant internet key ollama gemini tro ly mang khoa
+How do I use the AI helper?|Dùng trợ lý AI thế nào?
+Press F8 and write your question. The first time click “Get the free AI”. It then runs on this PC with Ollama: free and private. With an internet AI (Gemini, ChatGPT, Claude) you need your own key. The switch “Internet” lets it search for you.|Nhấn F8 và viết câu hỏi. Lần đầu hãy bấm “Tải AI miễn phí”. Sau đó nó chạy trên máy này bằng Ollama: miễn phí và riêng tư. Với AI trên mạng (Gemini, ChatGPT, Claude) bạn cần khóa riêng. Nút “Internet” cho phép nó tìm kiếm giúp bạn.
+
+news new website chim ve tin tuc tin moi trang web ban do chim di cu
+Where do I see news about birds?|Xem tin về chim ở đâu?
+At the right edge of the window, click the newspaper under the AI button. You see news from Vietnam and the world and the first birds of the season; a click opens the page. The program gets them from the website Chim Ve, which also shows a map of the birds in Vietnam. You can also ask the AI helper: “What is new about birds?”|Ở mép phải cửa sổ, bấm hình tờ báo dưới nút AI. Bạn thấy tin ở Việt Nam, trên thế giới và những con chim đầu mùa; bấm vào tin là mở trang đó. Tin lấy từ trang web Chim Về, ở đó còn có bản đồ chim ở Việt Nam. Bạn cũng có thể hỏi trợ lý AI: “Có tin gì mới về chim?”
+
+ai helper open close button side mo dong tro ly ai nut ben phai
+How do I open or close the AI helper?|Mở hoặc đóng trợ lý AI thế nào?
+Click the tall AI button at the right edge of the window, or press F8. Click it again to close. A yellow number means new bird news.|Bấm nút AI cao ở mép phải cửa sổ, hoặc nhấn F8. Bấm lần nữa để đóng. Số màu vàng là có tin mới về chim.
+

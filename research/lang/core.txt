@@ -1,0 +1,35 @@
+code|own name|English name
+fr|Français
+es|Español
+de|Deutsch
+it|Italiano
+pt|Português
+nl|Nederlands
+sv|Svenska
+da|Dansk
+no|Norsk
+fi|Suomi
+pl|Polski
+cs|Čeština
+sk|Slovenčina
+hu|Magyar
+ro|Română
+bg|Български
+el|Ελληνικά
+tr|Türkçe
+ru|Русский
+uk|Українська
+hr|Hrvatski
+sr|Српски
+sl|Slovenščina
+lt|Lietuvių
+lv|Latviešu
+et|Eesti
+ca|Català
+id|Bahasa Indonesia
+ms|Bahasa Melayu
+zh|简体中文
+zt|繁體中文
+ja|日本語
+ko|한국어
+th|ไทย

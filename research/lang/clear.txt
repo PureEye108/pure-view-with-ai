@@ -1,0 +1,174 @@
+Stopped.|The process was stopped.
+Stopped|The process was stopped
+Name the birds by itself|Name the birds automatically
+Keys and help|Keyboard shortcuts and help
+About and contact|About this program
+Add a program|Add another software program
+this many stars or more|at least this rating
+exactly these stars|exactly this rating
+Exactly this many stars|Exactly this rating
+Round magnifier|Round magnifying glass
+Square magnifier|Square magnifying glass
+Slide show as a file|Save the slide show as a file
+Turn left without loss|Rotate left without quality loss
+Turn right without loss|Rotate right without quality loss
+Mirror without loss|Flip horizontally without quality loss
+Turn upside down without loss|Rotate by 180 degrees without quality loss
+Turn left or right without loss|Rotate left or right without quality loss
+Save cut-out without loss|Save the cropped photo without quality loss
+Light, medium or heavy|Small, medium or large AI model
+In focus or a little soft|In focus or slightly blurred
+Nothing recognized|Nothing was recognized
+in the folder|in this folder
+Looking for the AI ...|Searching for the AI ...
+Give these stars:|Give this rating:
+From the program|Message from the program
+I agree, use this AI|I agree. Use this AI.
+Forget the key|Delete the saved API key
+Keep the key|Save the API key
+Keep the key and use this AI|Save the API key and use this AI
+Look again|Search again
+Films and sound|Video and audio files
+Where to?|Destination folder?
+Everything is copied|All files were copied
+Already there|This file already exists
+Already there:|Files that already exist:
+Do not ask again|Do not ask me again
+Number from|Start numbering at
+Number|Numbering
+Replace|Replace the file
+Selected|Selected photos
+Enlarge too|Also enlarge small photos
+Cut to shape|Crop to this aspect ratio
+Better contrast|Improve the contrast
+Better colors|Improve the colors
+Warmth|Color temperature
+Converting|Converting the photos
+Converted|Photos converted
+Copy as text|Copy as plain text
+A4 lying|A4 landscape
+Side by side|Arranged side by side
+One below the other|Arranged vertically
+Change|Modify
+Light theme|Bright color theme
+Written as keywords:|Saved as keywords:
+Looking|Searching
+Whole screen|The entire screen
+Whole picture|The entire photo
+Point (a small cross)|Focus point (a small cross)
+Area (the camera's frame)|Focus area (frame of the camera)
+Area and point|Focus area and focus point
+Text with the result|Show the result as text
+the last folder|the folder used last
+Empty|Empty folder
+Take it off the list|Remove it from the list
+Everywhere|In all views
+Give stars, remove stars|Rate photos or remove the rating
+Mouse at an edge|Move the mouse to the edge of the screen
+One picture in the window|Show one photo in the window
+Black and white|Black-and-white photo
+Negative|Negative image
+Pencil drawing|Pencil drawing effect
+Oil painting|Oil painting effect
+Few colors|Reduce the number of colors
+Larger|Make it larger
+Smaller|Make it smaller
+Upside down|Rotated by 180 degrees
+White point|White level
+Black point|Black level
+Radius|Radius of the effect
+Marker|Marker pen
+Line width|Width of the line
+Write here|Enter text here
+Thin line|A thin line
+Opening ...|Loading the file ...
+Opening in|Opening the photo in
+Push to the left|Transition: move left
+Push to the right|Transition: move right
+Push up|Transition: move up
+Push down|Transition: move down
+Wipe to the left|Transition: from right to left
+Wipe to the right|Transition: from left to right
+Wipe up|Transition: from bottom to top
+Wipe down|Transition: from top to bottom
+Box from the middle|Transition: rectangle grows from the center
+Box to the middle|Transition: rectangle shrinks to the center
+Blinds across|Transition: vertical stripes
+Blinds down|Transition: horizontal stripes
+Through black|Transition: fade through black
+Slow walk through the picture|Slow zoom and movement in the photo
+a little soft|slightly blurred
+A little soft everywhere|The whole photo is slightly blurred
+A little soft at the focus point|Slightly blurred at the focus point
+Not sharp at the focus point|Blurred at the focus point
+Sharp at the focus point|In focus at the focus point
+Has sharp places|Some parts of the photo are in focus
+Nothing is sharp|The whole photo is blurred
+cannot tell|unknown
+Cannot tell: no clear edges here|Unknown: there are no clear edges here
+Measuring the sharpness|Measuring the image sharpness
+edge width|width of the edges
+Aperture|Lens aperture
+faces|human faces
+No faces|No human faces were found
+Same scene|Photos of the same scene
+Close the groups|Close the group view
+Whole world|All countries
+Find a country|Search for a country
+Do not show this face|Hide this face
+Not this person|This is a different person
+Show the sharpest|Show the photo with the best focus
+The sharpest picture|The photo with the best focus
+Take the name away|Remove the name
+Only look at the card|Only view the photos on the memory card
+Not now|Maybe later
+Just import|Import immediately
+Skipped|Files skipped
+Picture wall|Photo wall
+Picture strip|Film strip
+Moving|Moving the files
+Moved|Files moved
+Renamed|Files renamed
+Who made it|The author of this program
+Moving GIF|Animated GIF
+TIFF with pages|Multi-page TIFF
+Time for each picture|Display time of each photo
+Pictures on a page|Number of photos per page
+Used before|Recently used
+Write|Save to the file
+Only the type is certain:|Only the kind of bird is certain:
+The names are a guess.|These names are only a guess.
+By name|Sort by name
+Most pictures|Sort by number of photos
+Only names I gave|Only names entered by me
+for one bird (light)|for one bird (small model)
+Light (small)|Small model
+Use the graphics card|Use the graphics processor
+Where are all the keys?|Where is the list of keyboard shortcuts?
+Draw|Drawing tools
+Filled|Filled with color
+Hide|Hide this
+Loose|Not strict
+Pages|Number of pages
+Kind|Type
+Lens|Camera lens
+Pause (P)|Pause (P)
+Sepia|Sepia tone
+Gamma|Gamma
+Pixels|Pixels
+Films|Videos
+Download|Download
+Reading:|Reading the page:
+Not sure|Not certain
+One burst|A series of shots
+All files|All files
+Seen only once|Seen only one time
+Deleted|Files deleted
+Convert|Convert
+Rename|Rename
+Made with:|Created with:
+Turn the selection around|Invert the selection
+Select nothing|Deselect all
+Print, e-mail, background|Print, e-mail, wallpaper
+Desktop background|Desktop wallpaper
+Use as desktop background|Use as desktop wallpaper

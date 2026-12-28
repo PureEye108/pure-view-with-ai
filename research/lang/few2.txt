@@ -1,0 +1,32 @@
+code|My own order|Forget my own order|Mixed order|Turn the order around
+it|Il mio ordine|Dimentica il mio ordine|Ordine casuale|Inverti l'ordine
+pt|Minha própria ordem|Esquecer a minha ordem|Ordem aleatória|Inverter a ordem
+nl|Mijn eigen volgorde|Mijn eigen volgorde vergeten|Willekeurige volgorde|Volgorde omkeren
+sv|Min egen ordning|Glöm min egen ordning|Slumpmässig ordning|Vänd ordningen
+da|Min egen rækkefølge|Glem min egen rækkefølge|Tilfældig rækkefølge|Vend rækkefølgen
+no|Min egen rekkefølge|Glem min egen rekkefølge|Tilfeldig rekkefølge|Snu rekkefølgen
+fi|Oma järjestys|Unohda oma järjestys|Satunnainen järjestys|Käännä järjestys
+pl|Moja własna kolejność|Zapomnij moją kolejność|Losowa kolejność|Odwróć kolejność
+cs|Moje vlastní pořadí|Zapomenout mé pořadí|Náhodné pořadí|Obrátit pořadí
+sk|Moje vlastné poradie|Zabudnúť moje poradie|Náhodné poradie|Obrátiť poradie
+hu|Saját sorrend|Saját sorrend elfelejtése|Véletlen sorrend|Sorrend megfordítása
+ro|Ordinea mea|Uită ordinea mea|Ordine aleatorie|Inversează ordinea
+bg|Моята подредба|Забрави моята подредба|Случаен ред|Обърни реда
+el|Η δική μου σειρά|Διαγραφή της δικής μου σειράς|Τυχαία σειρά|Αντιστροφή σειράς
+tr|Kendi sıralamam|Kendi sıralamamı unut|Karışık sıra|Sırayı ters çevir
+ru|Мой порядок|Забыть мой порядок|Случайный порядок|Обратный порядок
+uk|Мій порядок|Забути мій порядок|Випадковий порядок|Зворотний порядок
+hr|Moj redoslijed|Zaboravi moj redoslijed|Nasumičan redoslijed|Obrni redoslijed
+sr|Мој редослед|Заборави мој редослед|Насумичан редослед|Обрни редослед
+sl|Moj vrstni red|Pozabi moj vrstni red|Naključni vrstni red|Obrni vrstni red
+lt|Mano tvarka|Pamiršti mano tvarką|Atsitiktinė tvarka|Apversti tvarką
+lv|Mana secība|Aizmirst manu secību|Jaukta secība|Apgriezt secību
+et|Minu järjestus|Unusta minu järjestus|Juhuslik järjestus|Pööra järjestus ümber
+ca|El meu ordre|Oblida el meu ordre|Ordre aleatori|Inverteix l'ordre
+id|Urutan saya|Lupakan urutan saya|Urutan acak|Balik urutan
+ms|Susunan saya|Lupakan susunan saya|Susunan rawak|Terbalikkan susunan
+zh|我的顺序|忘记我的顺序|随机顺序|反转顺序
+zt|我的順序|忘記我的順序|隨機順序|反轉順序
+ja|自分の並び順|自分の並び順を消去|ランダム順|並び順を逆にする
+ko|내 순서|내 순서 지우기|무작위 순서|순서 뒤집기
+th|ลำดับของฉัน|ลืมลำดับของฉัน|ลำดับแบบสุ่ม|กลับลำดับ

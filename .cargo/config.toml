@@ -1,0 +1,7 @@
+# always GCC: with another compiler (zig, clang) the JPEG library uses native thread memory and crashes on real Windows (0.1.0, 0.1.1)
+[target.x86_64-pc-windows-gnu]
+linker = "x86_64-w64-mingw32-gcc"
+[env]
+CC_x86_64_pc_windows_gnu = { value = "x86_64-w64-mingw32-gcc", force = true }
+CXX_x86_64_pc_windows_gnu = { value = "x86_64-w64-mingw32-g++", force = true }
+AR_x86_64_pc_windows_gnu = { value = "x86_64-w64-mingw32-ar", force = true }
