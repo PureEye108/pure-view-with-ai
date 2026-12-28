@@ -24,6 +24,11 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> { m.lock().unwrap_or_el
 fn beside() -> Option<PathBuf> { std::env::current_exe().ok()?.parent().map(|p| p.to_path_buf()) }
 /// Where the model files are: beside the program, or in the app's data folder.
 pub fn file(name: &str) -> Option<PathBuf> { let mut v = vec![]; if let Some(d) = std::env::var_os("PVAI_MODELS") { v.push(PathBuf::from(d)); } if let Some(b) = beside() { v.push(b.join("models")); v.push(b.join("../Resources/models")); } v.push(store::data_dir().join("models")); v.into_iter().map(|d| d.join(name)).find(|p| p.is_file()) }
+/// The heavy model has its numbers in a separate file that must lie in the same folder. When the program has downloaded that file, it lies in the data folder, so the small part is put beside it.
+fn whole(name: &str) -> Option<PathBuf> {
+    let p = file(name)?; if !matches!(name, "bioclip-gpu.onnx" | "bioclip-cpu.onnx") { return Some(p); } let b = file("bioclip.bin")?; if b.parent() == p.parent() { return Some(p); }
+    let to = b.with_file_name(name); let len = |p: &PathBuf| std::fs::metadata(p).map(|m| m.len()).ok(); if len(&to) != len(&p) { std::fs::copy(&p, &to).ok()?; } Some(to)
+}
 pub fn have(l: u8) -> bool { FILES[(l.clamp(1, 3) - 1) as usize].iter().all(|f| file(f).is_some()) && file("birds.dat").is_some() }
 
 // ---------- large files that came in parts ----------
@@ -82,8 +87,8 @@ impl Net {
 }
 /// On the card if possible; if that fails, on the processor.
 fn open(gpu_file: &str, cpu_file: &str) -> Result<Net, String> {
-    if uses_card() { match file(gpu_file).ok_or("missing".to_string()).and_then(|p| Net::open(&p, true)) { Ok(n) => return Ok(n), Err(e) => store::log(&format!("graphics card: {e}")) } }
-    Net::open(&file(cpu_file).ok_or_else(|| format!("{cpu_file} is missing"))?, false)
+    if uses_card() { match whole(gpu_file).ok_or("missing".to_string()).and_then(|p| Net::open(&p, true)) { Ok(n) => return Ok(n), Err(e) => store::log(&format!("graphics card: {e}")) } }
+    Net::open(&whole(cpu_file).ok_or_else(|| format!("{cpu_file} is missing"))?, false)
 }
 
 // ---------- finding the bird ----------

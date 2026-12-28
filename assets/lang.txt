@@ -896,3 +896,4 @@ From the website Chim Ve. Nothing about you or your photos is sent.|Lấy từ t
 The website shows on a map which birds are in Vietnam now, and where to find them.|Trang web có bản đồ cho biết chim nào đang ở Việt Nam và tìm ở đâu.
 What is new about birds? Tell me the news.|Có tin gì mới về chim? Kể cho tôi nghe.
 Vietnam|Việt Nam
+Ollama does not find the folder with its models. If they are on another drive, please connect that drive.|Ollama không tìm thấy thư mục chứa mô hình. Nếu mô hình nằm ở ổ đĩa khác, hãy cắm ổ đĩa đó vào.

@@ -64,6 +64,7 @@ fn auth(key: &str) -> Vec<(&'static str, String)> { if key.is_empty() { vec![] }
 /// What went wrong, in simple words, with the words of the service behind it.
 fn trouble(who: usize, code: u16, s: &str) -> String {
     let v: Value = serde_json::from_str(s).unwrap_or(Value::Null); let v = if v.is_array() { v[0].clone() } else { v }; let m = v["error"]["message"].as_str().or(v["error"].as_str()).unwrap_or("").chars().take(220).collect::<String>();
+    if who == 0 && (m.contains("mkdir") || m.contains("cannot find the path") || m.contains("no such file or directory")) { return format!("{}\nOllama: {m}", t("Ollama does not find the folder with its models. If they are on another drive, please connect that drive.")); }
     let a = match code { 401 | 403 => t("The key is not accepted. Please check it."), 400 if m.to_lowercase().contains("api key") => t("The key is not accepted. Please check it."), 402 => t("The account of this service has no money left."), 429 => t("The limit of this service is reached. Please wait, or choose another AI."), 404 => t("This model is not there. Choose another one."), 500.. => t("The service has a problem. Please try again later."), _ => t("The AI could not answer.") };
     if m.is_empty() { format!("{a} ({} {code})", SERVICES[who].name) } else { format!("{a}\n{}: {m}", SERVICES[who].name) }
 }
