@@ -4,7 +4,7 @@ use crate::{decode, lang::t, meta};
 use eframe::egui::{self, pos2, vec2, Align2, Color32, FontId, Rect, RichText, Sense, Stroke, StrokeKind};
 use std::{collections::HashSet, path::{Path, PathBuf}};
 
-pub enum Drop { Folder(PathBuf), Before(usize) }
+pub enum Drop { Folder(PathBuf), Before(usize), City(crate::place::Town) }
 /// Pictures of a folder for its tile, and how many files it has.
 pub type Cover = Option<(Vec<egui::TextureHandle>, usize)>;
 
@@ -157,6 +157,7 @@ impl App {
     pub fn picture_menu(&mut self, ui: &mut egui::Ui) {
         ui.set_min_width(250.0); ui.menu_button(format!("{}   {}", ic::STAR, t("Rating")), |ui| self.rating_menu(ui));
         if self.mode == Mode::Browse && item(ui, ic::ARROWS_OUT, t("Full screen"), "Enter") { self.set_mode(Mode::Full); } if item(ui, ic::COLUMNS, t("Compare"), "C") { self.start_compare(); }
+        if item(ui, ic::MAP_PIN, t("Place of the photo"), "P") { self.ask_place(); } if item(ui, ic::FILM_STRIP, t("Make a film"), "") { let v = self.film_targets(); self.make_film(v); }
         ui.separator(); self.file_items(ui, true); ui.menu_button(format!("{}   {}", ic::SPARKLE, t("Create")), |ui| self.create_menu(ui)); ui.menu_button(format!("{}   {}", ic::WRENCH, t("Tools")), |ui| self.tools_menu(ui));
     }
 
@@ -214,10 +215,10 @@ impl App {
     fn finish_drag(&mut self, ctx: &egui::Context) {
         let Some(v) = &self.drag else { self.drop_to = None; return };
         let (up, at, esc) = ctx.input(|i| (!i.pointer.any_down(), i.pointer.hover_pos(), i.key_pressed(egui::Key::Escape)));
-        if let Some(q) = at { let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("drag"))); let n = if v.len() == 1 { v[0].file_name().unwrap_or_default().to_string_lossy().into_owned() } else { format!("{} {}", v.len(), t("pictures")) }; let s = match &self.drop_to { Some(Drop::Folder(d)) => format!("{n}  {}  {}", ic::ARROW_RIGHT, d.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| d.display().to_string())), _ => n }; let g = p.layout_no_wrap(s, FontId::proportional(14.0), Color32::WHITE); let b = Rect::from_min_size(q + vec2(14.0, 10.0), g.size() + vec2(20.0, 12.0)); p.rect_filled(b, 8.0, Color32::from_black_alpha(215)); p.galley(b.min + vec2(10.0, 6.0), g, Color32::WHITE); }
+        if let Some(q) = at { let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("drag"))); let n = if v.len() == 1 { v[0].file_name().unwrap_or_default().to_string_lossy().into_owned() } else { format!("{} {}", v.len(), t("pictures")) }; let s = match &self.drop_to { Some(Drop::City(c)) => format!("{n}  {}  {} {}", ic::ARROW_RIGHT, ic::MAP_PIN, c.name), Some(Drop::Folder(d)) => format!("{n}  {}  {}", ic::ARROW_RIGHT, d.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| d.display().to_string())), _ => n }; let g = p.layout_no_wrap(s, FontId::proportional(14.0), Color32::WHITE); let b = Rect::from_min_size(q + vec2(14.0, 10.0), g.size() + vec2(20.0, 12.0)); p.rect_filled(b, 8.0, Color32::from_black_alpha(215)); p.galley(b.min + vec2(10.0, 6.0), g, Color32::WHITE); }
         ctx.request_repaint(); if !up && !esc { self.drop_to = None; return; }
         let v = self.drag.take().unwrap_or_default(); let to = self.drop_to.take(); if esc { return; }
-        match to { Some(Drop::Folder(d)) => if self.dir.as_ref() != Some(&d) || v.iter().any(|p| p.parent() != Some(&d)) { self.dlg = Some(Dialog::More(More::Drop(v, d))); }, Some(Drop::Before(k)) => self.own_order(v, k), None => {} }
+        match to { Some(Drop::Folder(d)) => if crate::place::is_list(&d) { if let Some((n, l)) = crate::place::city_of(&d) { self.put_place(v, Some(crate::place::Town { name: n, other: String::new(), land: l, at: None }), None, self.cfg.copy_place); } } else if self.dir.as_ref() != Some(&d) || v.iter().any(|p| p.parent() != Some(&d)) { self.dlg = Some(Dialog::More(More::Drop(v, d))); }, Some(Drop::City(c)) => self.put_place(v, Some(c), None, self.cfg.copy_place), Some(Drop::Before(k)) => self.own_order(v, k), None => {} }
     }
     /// Puts files before number k and remembers the user's own order of this folder.
     pub fn own_order(&mut self, v: Vec<PathBuf>, k: usize) {

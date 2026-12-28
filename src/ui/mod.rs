@@ -1,5 +1,5 @@
 //! The window: browser, full view, comparing, slide show. Editing is in `edit.rs`, other windows in `dialogs.rs`.
-mod browse; mod chat; mod deep; mod dialogs; mod edit; mod full; mod groups; mod import; mod layout; mod more; mod names; pub mod style; mod view; mod work;
+mod browse; mod chat; mod deep; mod dialogs; mod edit; mod full; mod groups; mod import; mod layout; mod map; mod more; mod names; mod places; pub mod style; mod view; mod work;
 pub use work::local as local_time;
 use crate::{batch, decode, extra, lang, lang::t, meta, save, store::{self, Store}, sys};
 use eframe::egui::{self, Color32, Key, Modifiers, TextureHandle};
@@ -34,8 +34,10 @@ pub struct Cfg {
     pub auto_names: bool, pub name_words: bool, pub show_told: bool,
     pub job: batch::Job, pub presets: std::collections::BTreeMap<String, batch::Job>, pub sheet: batch::Sheet, pub save: save::SaveOpt, pub ai: crate::ai::Cfg, /// what may be sent to the maker; the AI helper was shown once
     pub report: crate::report::Cfg, pub ai_shown: bool,
+    /// only the simple viewer; the user has chosen; similar photos get the same place; the list of cities is shut
+    pub simple: bool, pub kind_asked: bool, pub copy_place: bool, pub cities_shut: bool,
 }
-impl Default for Cfg { fn default() -> Self { Cfg { lang: lang::system(), card_ask: true, theme: Theme::Dark, scale: 1.0, thumb: 190.0, sort: Sort::Name, desc: false, deep: false, names: true, develop: false, grow: false, around: true, wheel_zoom: false, jpeg_inside: false, ask_delete: true, go_on: false, facts: false, windowed: false, slide_secs: 5.0, slide_fx: 0, slide_mixed: false, slide_names: false, music: vec![], programs: vec![], favs: vec![], last: None, targets: vec![], asked: false, layout: 3, layout_before: 3, style: 0, left: 290.0, split: 0.42, split2: 0.24, folders: true, pixels: false, hist: false, history: vec![], start: None, mark_spot: 0, mark_subject: true, mark_text: true, lens: 0, lens_power: 1.0, lens_size: 340.0, slide_info: false, wall_how: 0, import: Default::default(), show: Default::default(), paper: Default::default(), words: vec![], places: Default::default(), level: 1, level_asked: false, card: true, auto_names: true, name_words: true, show_told: true, group_tab: 1, shots_how: 1, once: false, country: None, bird_words: if lang::system() == 1 { 3 } else { 1 }, job: Default::default(), presets: Default::default(), sheet: Default::default(), save: Default::default(), ai: Default::default(), report: Default::default(), ai_shown: false } } }
+impl Default for Cfg { fn default() -> Self { Cfg { lang: lang::system(), card_ask: true, theme: Theme::Dark, scale: 1.0, thumb: 190.0, sort: Sort::Name, desc: false, deep: false, names: true, develop: false, grow: false, around: true, wheel_zoom: false, jpeg_inside: false, ask_delete: true, go_on: false, facts: false, windowed: false, slide_secs: 5.0, slide_fx: 0, slide_mixed: false, slide_names: false, music: vec![], programs: vec![], favs: vec![], last: None, targets: vec![], asked: false, layout: 3, layout_before: 3, style: 0, left: 290.0, split: 0.42, split2: 0.24, folders: true, pixels: false, hist: false, history: vec![], start: None, mark_spot: 0, mark_subject: true, mark_text: true, lens: 0, lens_power: 1.0, lens_size: 340.0, slide_info: false, wall_how: 0, import: Default::default(), show: Default::default(), paper: Default::default(), words: vec![], places: Default::default(), level: 1, level_asked: false, card: true, auto_names: true, name_words: true, show_told: true, group_tab: 1, shots_how: 1, once: false, country: None, bird_words: if lang::system() == 1 { 3 } else { 1 }, job: Default::default(), presets: Default::default(), sheet: Default::default(), save: Default::default(), ai: Default::default(), report: Default::default(), ai_shown: false, simple: false, kind_asked: false, copy_place: true, cities_shut: false } } }
 
 #[derive(Clone, PartialEq, Default)]
 pub struct Filter { pub text: String, pub stars: i8, pub exact: bool, pub labels: u8, pub tagged: bool, pub kind: u8, /// 0 off, 1 the subject is in focus, 2 also a little soft, 3 not in focus, 4 no subject found
@@ -51,7 +53,7 @@ impl Filter { pub fn sharp_ok(&self, s: Option<&crate::focus::Short>) -> bool {
 } }
 
 #[derive(PartialEq, Clone, Copy)]
-pub enum Mode { Browse, Full, Compare, Edit, Slides }
+pub enum Mode { Browse, Full, Compare, Edit, Slides, Map, Film }
 
 pub struct App {
     pub cfg: Cfg, saved: String, pub work: Arc<Work>, rx: mpsc::Receiver<Msg>,
@@ -63,9 +65,9 @@ pub struct App {
     pub edit: Option<edit::Editor>, pub dlg: Option<dialogs::Dialog>, pub toasts: Vec<(String, bool, Instant)>, pub busy: Option<(String, Arc<batch::Progress>)>, /// a card that was just put in, and the one that came last
     pub card: Option<(PathBuf, String)>, pub newest: Option<PathBuf>,
     writing: usize, had_focus: bool, shown_frames: u32, asked_fullscreen: bool, close_after: bool, undo_name: Vec<Vec<(PathBuf, PathBuf)>>,
-    #[cfg(windows)] hwnd: isize, last_seen: Option<PathBuf>, fwd: Vec<PathBuf>, pub covers: HashMap<PathBuf, layout::Cover>, cover_busy: usize, wall: Vec<egui::Rect>, drag: Option<Vec<PathBuf>>, drop_to: Option<layout::Drop>, own: HashMap<String, usize>, seed: u64, clip: Option<(Vec<PathBuf>, bool)>, v_was: bool,
+    #[cfg(windows)] hwnd: isize, last_seen: Option<PathBuf>, fwd: Vec<PathBuf>, pub covers: HashMap<PathBuf, layout::Cover>, cover_busy: usize, wall: Vec<egui::Rect>, drag: Option<Vec<PathBuf>>, pulled: Option<PathBuf>, drop_to: Option<layout::Drop>, own: HashMap<String, usize>, seed: u64, clip: Option<(Vec<PathBuf>, bool)>, v_was: bool,
     /// comparing: one picture zoomed (times) and moved by itself
-    alone: HashMap<PathBuf, (f32, egui::Vec2)>, solo: bool, pub groups: groups::Groups, pub chat: chat::Chat,
+    alone: HashMap<PathBuf, (f32, egui::Vec2)>, solo: bool, pub groups: groups::Groups, pub chat: chat::Chat, pub geo: places::Geo, film: Option<Box<crate::film::ui::App>>,
 }
 
 pub fn run(start: Option<PathBuf>) -> Result<(), String> {
@@ -88,6 +90,10 @@ impl App {
     fn new(ctx: &egui::Context, start: Option<PathBuf>) -> App {
         let store = Arc::new(Store::open());
         let cfg: Cfg = std::fs::read(cfg_file()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+        let mut cfg = cfg; if std::env::var_os("PVAI_SIMPLE").is_some() { cfg.simple = true; cfg.kind_asked = true; }
+        // whoever used the program before this question existed has the whole program
+        if cfg.asked && !cfg.kind_asked { cfg.kind_asked = true; } if !crate::brain::there() && !crate::brain::joining() { cfg.simple = true; }
+        store::set_simple(cfg.simple);
         lang::set(cfg.lang); style::fonts(ctx); style::apply(ctx, cfg.theme, cfg.scale);
         ctx.options_mut(|o| o.zoom_with_keyboard = false);
         let (tx, rx) = mpsc::channel();
@@ -99,11 +105,11 @@ impl App {
             tags, thumbs: HashMap::new(), frame: 0, wanted: vec![], tree: HashMap::new(), open: HashSet::new(), places: sys::places(), editors: vec![], sharp_mode: 0, sharp: HashMap::new(), sharp_busy: None, shorts: HashMap::new(), measuring: HashSet::new(), shorts_for: None, back: vec![],
             mode: Mode::Browse, views: Default::default(), cam: Default::default(), full: Default::default(), compare: vec![], focus: 0, came_from: Mode::Browse, scroll_to: false, tree_to: true, cols: 1,
             edit: None, dlg: None, toasts: vec![], busy: None, card: None, newest: None, writing: 0, had_focus: true, shown_frames: 0, asked_fullscreen: false, close_after: false, undo_name: vec![],
-            #[cfg(windows)] hwnd: 0, last_seen: None, fwd: vec![], covers: HashMap::new(), cover_busy: 0, wall: vec![], drag: None, drop_to: None, own: HashMap::new(), seed: 1, clip: None, v_was: false, alone: HashMap::new(), solo: false, groups: Default::default(), chat: Default::default(),
+            #[cfg(windows)] hwnd: 0, last_seen: None, fwd: vec![], covers: HashMap::new(), cover_busy: 0, wall: vec![], drag: None, pulled: None, drop_to: None, own: HashMap::new(), seed: 1, clip: None, v_was: false, alone: HashMap::new(), solo: false, groups: Default::default(), chat: Default::default(), geo: Default::default(), film: None,
         };
         { let w = a.work.clone(); sys::watch(move |e| w.send(work::Msg::Call(Box::new(move |a: &mut App| a.plugged(e))))); }
-        if !a.cfg.asked { a.dlg = Some(dialogs::Dialog::More(more::More::Welcome)); } else if a.cfg.level_asked && !a.cfg.report.asked { a.dlg = Some(dialogs::Dialog::More(more::More::Share)); }
-        { let mut r = a.cfg.report.clone(); crate::report::errors(&mut r); crate::report::go(&r); a.cfg.report = r; }
+        if !a.cfg.asked { a.dlg = Some(dialogs::Dialog::More(more::More::Welcome)); } else if a.cfg.level_asked && !a.cfg.report.asked && !a.cfg.simple { a.dlg = Some(dialogs::Dialog::More(more::More::Share)); }
+        { let mut r = a.cfg.report.clone(); if !a.cfg.simple { crate::report::errors(&mut r); crate::report::go(&r); } a.cfg.report = r; }
         a.name_places();
         a.work.later(sys::editors, |a, v| a.editors = v);
         match start {
@@ -130,7 +136,7 @@ impl App {
     }
     pub fn go_back(&mut self) { if let Some(d) = self.back.pop() { let f = std::mem::take(&mut self.fwd); let old = self.dir.clone(); self.go(d); self.back.pop(); self.fwd = f; self.fwd.extend(old); } }
     pub fn go_forward(&mut self) { if let Some(d) = self.fwd.pop() { let f = std::mem::take(&mut self.fwd); self.go(d); self.fwd = f; } }
-    pub fn refresh(&mut self) { if let Some(d) = self.dir.clone() { self.list_id += 1; self.loading = true; self.work.list(self.list_id, d.clone(), self.cfg.deep); if self.tree.get(&d).is_some_and(|x| x.is_some()) { self.work.tree(d); } } }
+    pub fn refresh(&mut self) { if let Some(d) = self.dir.clone() { self.list_id += 1; self.loading = true; if crate::place::is_list(&d) { let v = self.list_of(&d); self.work.list_these(self.list_id, v); return; } self.work.list(self.list_id, d.clone(), self.cfg.deep); if self.tree.get(&d).is_some_and(|x| x.is_some()) { self.work.tree(d); } } }
     pub fn need_tree(&mut self, d: &Path) { if !self.tree.contains_key(d) { self.tree.insert(d.into(), None); self.work.tree(d.into()); } }
     fn reindex(&mut self) { self.index = self.files.iter().enumerate().map(|(i, f)| (f.path.clone(), i)).collect(); }
     pub fn file(&self, p: &Path) -> Option<&File> { self.index.get(p).map(|i| &self.files[*i]) }
@@ -181,7 +187,7 @@ impl App {
     }
     pub fn set_mode(&mut self, m: Mode) {
         if m == self.mode { return; }
-        if m != Mode::Browse && m != Mode::Compare && self.shown.is_empty() { return; }
+        if !matches!(m, Mode::Browse | Mode::Compare | Mode::Map) && self.shown.is_empty() { return; }
         if self.mode == Mode::Slides { self.full.end_slides(); }
         self.came_from = self.mode; self.mode = m; self.cam = Default::default(); self.scroll_to = true; self.full.entered = Instant::now();
     }
@@ -231,7 +237,7 @@ impl App {
     pub fn toggle_tag(&mut self) { let v = self.targets(); let on = !v.iter().all(|p| self.tags.contains(p)); for p in v { self.work.store.set_tag(&p, on); if on { self.tags.insert(p); } else { self.tags.remove(&p); } } if self.filter.tagged { self.stale = true; } }
     /// Takes files out of the lists after they were moved or deleted.
     pub fn gone(&mut self, v: &[PathBuf]) {
-        let s: HashSet<&PathBuf> = v.iter().collect();
+        let s: HashSet<&PathBuf> = v.iter().collect(); self.geo_gone(v);
         self.files.retain(|f| !s.contains(&f.path)); self.sel.retain(|p| !s.contains(p)); self.compare.retain(|p| !s.contains(p));
         for p in v { self.thumbs.remove(p); self.views.forget(p); self.groups_forget(p); }
         let at = self.cur; let keep = self.current(); self.reindex(); self.shown.clear(); self.focus_on = keep.filter(|p| !s.contains(p)); self.refilter(); self.focus_on = None; if self.current().is_none() { self.cur = at.min(self.shown.len().saturating_sub(1)); }
@@ -293,7 +299,7 @@ impl App {
                             // keep what is already known about files that did not change
                             let mut old: HashMap<PathBuf, File> = std::mem::take(&mut self.files).into_iter().map(|f| (f.path.clone(), f)).collect();
                             self.files = v.into_iter().map(|mut f| { if let Some(o) = old.remove(&f.path) { if o.size == f.size && o.date == f.date { f.info = o.info; } else { self.thumbs.remove(&f.path); self.views.forget(&f.path); self.sharp.remove(&f.path); self.shorts.remove(&f.path); self.groups_forget(&f.path); } } f }).collect();
-                            self.reindex(); let had = self.focus_on.is_some(); self.shown.clear(); let c = looking.or_else(|| self.sel.iter().next().cloned()); if !had { self.focus_on = c; } self.refilter(); self.focus_on = None; self.scroll_to = true; self.wanted.clear();
+                            self.reindex(); let l: Vec<PathBuf> = self.files.iter().filter(|f| f.info.is_some()).map(|f| f.path.clone()).collect(); for p in l { self.news_of(p); } let had = self.focus_on.is_some(); self.shown.clear(); let c = looking.or_else(|| self.sel.iter().next().cloned()); if !had { self.focus_on = c; } self.refilter(); self.focus_on = None; self.scroll_to = true; self.wanted.clear();
                             if self.sel.is_empty() { if let Some(p) = self.current() { self.sel.insert(p); } } self.anchor = self.cur;
                             self.want_info();
                             if self.shown.is_empty() && self.mode == Mode::Full { self.set_mode(Mode::Browse); }
@@ -303,7 +309,7 @@ impl App {
                 },
                 Msg::Tree(p, v) => { self.tree.insert(p, Some(v)); }
                 Msg::Thumb(p, r) => { let x = r.ok().map(|p| ctx.load_texture("th", egui::ColorImage::from_rgba_unmultiplied([p.w, p.h], &p.px), view::smooth())); self.thumbs.insert(p, (x, self.frame)); }
-                Msg::Info(p, i) => if let Some(k) = self.index.get(&p).copied() { if self.files[k].info.is_none() { self.files[k].info = Some(i); if matches!(self.cfg.sort, Sort::Taken | Sort::Stars | Sort::Pixels) || self.filter.stars != 0 || self.filter.labels != 0 || !self.filter.text.is_empty() || !self.filter.words.is_empty() { self.stale = true; } } },
+                Msg::Info(p, i) => if let Some(k) = self.index.get(&p).copied() { if self.files[k].info.is_none() { self.files[k].info = Some(i); self.news_of(p.clone()); if matches!(self.cfg.sort, Sort::Taken | Sort::Stars | Sort::Pixels) || self.filter.stars != 0 || self.filter.labels != 0 || !self.filter.text.is_empty() || !self.filter.words.is_empty() { self.stale = true; } } },
                 Msg::Call(f) => f(self),
                 m => view::on_view(self, m),
             }
@@ -320,8 +326,8 @@ impl App {
     pub fn thumb(&mut self, p: &Path) -> Option<TextureHandle> { let f = self.frame; self.thumbs.get_mut(p).and_then(|x| { x.1 = f; x.0.clone() }) }
 
     fn keys(&mut self, ctx: &egui::Context) {
-        if self.dlg.is_none() && self.mode != Mode::Slides && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F8)) { self.toggle_chat(); }
-        if self.dlg.is_some() || ctx.wants_keyboard_input() || self.mode == Mode::Edit { return; }
+        if self.dlg.is_none() && self.mode != Mode::Slides && !self.simple() && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F8)) { self.toggle_chat(); }
+        if self.dlg.is_some() || ctx.wants_keyboard_input() || matches!(self.mode, Mode::Edit | Mode::Map | Mode::Film) { return; }
         let k = |k: Key| ctx.input_mut(|i| i.consume_key(Modifiers::NONE, k));
         let c = |k: Key| ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, k));
         let big = matches!(self.mode, Mode::Full | Mode::Slides);
@@ -342,7 +348,7 @@ impl App {
             if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::I)) || ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::Enter)) { self.file_properties(); }
             if k(Key::I) { self.cfg.facts = !self.cfg.facts; } if c(Key::H) { self.cfg.hist = !self.cfg.hist; }
             if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::I)) { self.start_import(); }
-            if k(Key::G) { self.edit_words(); } if k(Key::N) { self.ask_bird(false); } if k(Key::Q) { self.start_check(); }
+            if k(Key::G) { self.edit_words(); } if !self.simple() { if k(Key::N) { self.ask_bird(false); } if k(Key::Q) { self.start_check(); } } if k(Key::P) { self.ask_place(); return; } if self.mode != Mode::Compare && k(Key::M) { self.open_map(); return; }
             if k(Key::W) { self.reveal(); } if k(Key::F7) { self.shuffle(); }
             if c(Key::P) { let v = self.targets(); if !v.is_empty() { self.dlg = Some(dialogs::Dialog::More(more::More::Print(v))); } }
             if k(Key::D) { self.cfg.develop = !self.cfg.develop; self.say(if self.cfg.develop { t("RAW files: developed from the sensor data") } else { t("RAW files: the camera's own picture") }); }
@@ -359,11 +365,11 @@ impl App {
                 if self.has_big() { self.zoom_keys(&k); if k(Key::K) { self.full.keep_zoom = !self.full.keep_zoom; } if k(Key::Space) { self.step(1); } } else if k(Key::O) { self.sharp_mode = 1; self.set_mode(Mode::Full); }
                 if k(Key::Escape) { if self.drag.is_some() {} else if self.groups.open.is_some() { self.close_group(); } else if self.filter != Filter::default() { self.filter = Filter::default(); self.refilter(); self.scroll_to = true; } else if self.cfg.layout == 5 { self.toggle_window_view(); } }
                 if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::ArrowLeft)) { self.go_back(); } if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::ArrowRight)) { self.go_forward(); }
-                if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::N)) { if let Some(d) = self.dir.clone() { self.dlg = Some(dialogs::Dialog::Name(d, t("New folder").into(), false)); } }
+                if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::N)) { if let Some(d) = self.dir.clone().filter(|d| !crate::place::is_list(d)) { self.dlg = Some(dialogs::Dialog::Name(d, t("New folder").into(), false)); } }
                 if c(Key::D) { self.sel.clear(); } if c(Key::I) { self.invert(); }
                 if k(Key::Enter) || k(Key::F) { self.set_mode(Mode::Full); } if k(Key::F5) { self.thumbs.clear(); self.covers.clear(); self.refresh(); }
                 if k(Key::F2) { self.start_rename(); } if k(Key::C) { self.start_compare(); }
-                if k(Key::Backspace) { if let Some(d) = self.dir.as_ref().and_then(|d| d.parent()).map(|d| d.to_path_buf()) { let old = self.dir.clone(); self.go(d); self.focus_on = old; } }
+                if k(Key::Backspace) { if let Some(d) = self.dir.as_ref().filter(|d| !crate::place::is_list(d)).and_then(|d| d.parent()).map(|d| d.to_path_buf()) { let old = self.dir.clone(); self.go(d); self.focus_on = old; } }
                 if c(Key::A) { self.sel = self.shown.iter().map(|i| self.files[*i].path.clone()).collect(); }
                 if c(Key::O) { self.pick_folder(); }
                 let n = self.cols as isize; let page = n * 4;
@@ -373,6 +379,7 @@ impl App {
                 let mv: Option<isize> = if k(Key::ArrowRight) { Some(1) } else if k(Key::ArrowLeft) { Some(-1) } else if k(Key::ArrowDown) { Some(self.wall_step(true).map(|i| i as isize - self.cur as isize).unwrap_or(n)) } else if k(Key::ArrowUp) { Some(self.wall_step(false).map(|i| i as isize - self.cur as isize).unwrap_or(-n)) } else if k(Key::PageDown) { Some(page) } else if k(Key::PageUp) { Some(-page) } else if k(Key::Home) { Some(-(self.shown.len() as isize)) } else if k(Key::End) { Some(self.shown.len() as isize) } else { None };
                 if let Some(d) = mv { let a = self.cfg.around; self.cfg.around = false; self.step(d); self.cfg.around = a; self.toasts.retain(|x| x.1 || (x.0 != t("This is the last picture.") && x.0 != t("This is the first picture."))); }
             }
+            Mode::Map | Mode::Film => {}
             Mode::Full | Mode::Slides => {
                 let many = |l: [Key; 4]| -> isize { ctx.input_mut(|i| l.iter().map(|x| i.count_and_consume_key(Modifiers::NONE, *x)).sum::<usize>()) as isize }; let d = many([Key::ArrowRight, Key::PageDown, Key::ArrowDown, Key::Space]) - many([Key::ArrowLeft, Key::PageUp, Key::ArrowUp, Key::Backspace]); if d != 0 { self.step(d); self.full.next_at = None; }
                 if c(Key::Enter) { self.cfg.layout = 5; self.set_mode(Mode::Browse); }
@@ -414,6 +421,7 @@ impl App {
     }
     pub fn can_paste(&self) -> bool { cfg!(windows) || self.clip.is_some() }
     pub fn paste_into(&mut self, d: PathBuf) {
+        if crate::place::is_list(&d) { self.say(t("This is a list, not a folder. Drag photos onto a city at the left.")); return; }
         #[cfg(windows)] let (v, cut) = sys::clip::get();
         #[cfg(not(windows))] let (v, cut) = self.clip.clone().unwrap_or_default();
         let v: Vec<PathBuf> = v.into_iter().filter(|p| p.is_file() && !(cut && p.parent() == Some(&d))).collect();
@@ -546,9 +554,16 @@ impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
         self.frame += 1;
         self.receive(ctx);
-        self.measure_folder(); self.groups_step();
+        self.measure_folder(); self.groups_step(); self.geo_step(ctx);
+        if self.mode == Mode::Film {
+            self.film_view(ctx); if ctx.input(|i| i.viewport().close_requested()) { self.save_cfg(); if self.film.as_ref().is_none_or(|f| f.making().is_none()) && self.writing == 0 && self.busy.is_none() { std::thread::spawn(|| { std::thread::sleep(std::time::Duration::from_secs(4)); sys::end(); }); } }
+            self.toasts(ctx); self.shown_frames += 1; return;
+        }
+        self.film_tick(ctx);
+        // for tests: opens the map by itself
+        if self.shown_frames == 5 && std::env::var_os("PVAI_MAP").is_some() { self.open_map(); }
         // the question about the size was not answered yet (perhaps the models came later)
-        if self.cfg.asked && !self.cfg.level_asked && self.dlg.is_none() && self.frame % 60 == 30 && !crate::brain::joining() && crate::know::have_birds() { self.dlg = Some(dialogs::Dialog::More(more::More::Level(None))); }
+        if self.cfg.asked && self.cfg.kind_asked && !self.cfg.level_asked && self.dlg.is_none() && self.frame % 60 == 30 && !crate::brain::joining() && crate::know::have_birds() { self.dlg = Some(dialogs::Dialog::More(more::More::Level(None))); }
         if self.stale && self.last_sort.elapsed().as_millis() > 350 { self.refilter(); } else if self.stale { ctx.request_repaint_after(std::time::Duration::from_millis(200)); }
         // screen size decides how large pictures are prepared
         let m = ctx.input(|i| i.viewport().monitor_size).map(|m| m.x.max(m.y) * ctx.pixels_per_point()).unwrap_or(1920.0) as usize;
@@ -560,9 +575,9 @@ impl eframe::App for App {
         let want = matches!(self.mode, Mode::Slides) || (self.mode == Mode::Full && !self.cfg.windowed) || (self.mode == Mode::Compare && self.solo && !self.cfg.windowed);
         if want != self.asked_fullscreen { self.asked_fullscreen = want; ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(want)); }
         self.ai_bar(ctx); self.chat_panel(ctx);
-        match self.mode { Mode::Browse => { self.browse(ctx); self.arrange(ctx); } Mode::Full | Mode::Slides => self.full_view(ctx), Mode::Compare => self.compare_view(ctx), Mode::Edit => self.edit_view(ctx) }
+        match self.mode { Mode::Browse => { self.browse(ctx); self.arrange(ctx); } Mode::Full | Mode::Slides => self.full_view(ctx), Mode::Compare => self.compare_view(ctx), Mode::Edit => self.edit_view(ctx), Mode::Map => self.map_view(ctx), Mode::Film => {} }
         self.dialogs(ctx); /* settings are kept every few seconds, not only when the app is closed */ let id = egui::Id::new("kept"); let now = ctx.input(|i| i.time); if self.cfg.asked && now - ctx.data(|d| d.get_temp::<f64>(id)).unwrap_or(-9.0) > 2.0 { ctx.data_mut(|d| d.insert_temp(id, now)); self.save_cfg(); if self.saved.is_empty() { ctx.request_repaint(); } }
-        self.ask_card(ctx); self.fetching(ctx); self.toasts(ctx);
+        self.ask_card(ctx); self.fetching(ctx); self.toasts(ctx); self.undo_line(ctx);
         // prepare neighbours, so that the next picture is there at once
         let (keep, full) = self.keep_list();
         self.views.finish(&keep, &full, &self.work);
@@ -570,6 +585,7 @@ impl eframe::App for App {
         if self.frame % 120 == 0 || ctx.input(|i| i.viewport().close_requested()) { self.save_cfg(); }
         if ctx.input(|i| i.viewport().close_requested()) && !self.close_after {
             if self.edit.as_ref().is_some_and(|e| e.dirty()) { ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose); self.dlg = Some(dialogs::Dialog::Unsaved(true)); }
+            else if self.film.as_ref().is_some_and(|f| f.making().is_some()) { ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose); self.make_film(vec![]); self.say(t("A film is still being made. Stop it first, or wait.")); return; }
             else if self.writing > 0 || self.busy.is_some() { ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose); self.say(t("One moment: files are still being written.")); }
         }
         // and if the window library itself hangs while closing

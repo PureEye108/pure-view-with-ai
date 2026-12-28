@@ -7,7 +7,8 @@ use std::{path::{Path, PathBuf}, sync::atomic::Ordering::SeqCst};
 pub enum More {
     Welcome, About, Import(Box<super::import::Card>), Mail(Vec<PathBuf>, usize), Show(Vec<PathBuf>), Pages(Vec<PathBuf>, bool, usize, u32), Wall(PathBuf), Drop(Vec<PathBuf>, PathBuf), FolderName(PathBuf, String), FolderDelete(PathBuf), Print(Vec<PathBuf>), Reset,
     /// keywords of these files, and what is being typed
-    Words(Vec<PathBuf>, String), Bird(Box<super::groups::Ask>), Deep(Box<super::deep::Deep>), DeepDone(Box<super::deep::Result_>), ForgetPeople, Check(Box<super::names::Check>), Life(Box<super::names::Life>), Sort(Box<super::names::Sort>), Level(Option<Result<crate::brain::Test, ()>>), AllNames(Vec<(u32, Vec<PathBuf>)>), /// may names and errors be sent?
+    Words(Vec<PathBuf>, String), Bird(Box<super::groups::Ask>), Deep(Box<super::deep::Deep>), DeepDone(Box<super::deep::Result_>), ForgetPeople, Check(Box<super::names::Check>), Life(Box<super::names::Life>), Sort(Box<super::names::Sort>), Level(Option<Result<crate::brain::Test, ()>>), AllNames(Vec<(u32, Vec<PathBuf>)>), /// simple and offline, or with AI?
+    Kind, City(String, Vec<crate::place::Town>), Place(Box<super::places::Ask>), /// may names and errors be sent?
     Share, /// a message to the maker, with the last lines of the log
     Problem(String, bool, Option<Vec<String>>),
 }
@@ -42,7 +43,9 @@ pub const SITE: &str = "https://pureeye.art";
 impl App {
     /// Changes the language of everything, also the letters that come first (Japanese and Chinese share signs).
     pub fn speak(&mut self, c: &egui::Context, n: usize) { self.cfg.lang = n; lang::set(n); style::fonts(c); self.groups.renew(); }
-    pub fn more_wide(m: &More) -> f32 { match m { More::Welcome => 520.0, More::Share | More::Problem(..) => 600.0, More::About => 620.0, More::Import(_) => 800.0, More::Drop(..) => 560.0, More::Bird(_) | More::Deep(_) => 700.0, More::DeepDone(_) => 860.0, More::Check(_) => 1180.0, More::Life(_) => 860.0, More::Sort(_) | More::Level(_) => 640.0, _ => 500.0 } }
+    /// With AI, or only the simple viewer.
+    pub fn set_kind(&mut self, ai: bool) { self.cfg.kind_asked = true; self.cfg.simple = !ai; crate::store::set_simple(!ai); if !ai { self.chat.hush(); if self.cards() { self.toggle_groups(); } } self.groups.renew(); }
+    pub fn more_wide(m: &More) -> f32 { match m { More::Welcome => 520.0, More::Kind => 760.0, More::City(..) => 520.0, More::Place(_) => 640.0, More::Share | More::Problem(..) => 600.0, More::About => 620.0, More::Import(_) => 800.0, More::Drop(..) => 560.0, More::Bird(_) | More::Deep(_) => 700.0, More::DeepDone(_) => 860.0, More::Check(_) => 1180.0, More::Life(_) => 860.0, More::Sort(_) | More::Level(_) => 640.0, _ => 500.0 } }
     pub fn more(&mut self, ui: &mut egui::Ui, d: &mut More, high: f32) -> bool {
         let mut keep = true;
         match d {
@@ -67,7 +70,18 @@ impl App {
                     if ui.add_sized(vec2(200.0, 42.0), egui::Button::new(style::bold(t("Start")).color(egui::Color32::WHITE)).fill(style::accent(ui))).clicked() || ui.input(|i| i.key_pressed(egui::Key::Enter)) { keep = false; }
                     ui.add_space(4.0);
                 });
-                if !keep || ui.input(|i| i.key_pressed(egui::Key::Escape)) { self.cfg.asked = true; if !self.cfg.level_asked { self.dlg = Some(super::dialogs::Dialog::More(More::Level(None))); } ui.ctx().request_repaint_after(std::time::Duration::from_millis(2100)); }
+                if !keep || ui.input(|i| i.key_pressed(egui::Key::Escape)) { self.cfg.asked = true; if !crate::brain::there() && !crate::brain::joining() { self.set_kind(false); } else if !self.cfg.kind_asked { self.dlg = Some(super::dialogs::Dialog::More(More::Kind)); } ui.ctx().request_repaint_after(std::time::Duration::from_millis(2100)); }
+            }
+            More::City(q, h) => return self.new_city(ui, q, h),
+            More::Place(k) => return self.place_window(ui, k, high),
+            More::Kind => {
+                title(ui, t("How do you want to use the program?")); let there = crate::brain::there() || crate::brain::joining(); let mut said = None; let w = (ui.available_width() - 14.0) / 2.0;
+                ScrollArea::vertical().max_height((high - 90.0).max(160.0)).auto_shrink([false, true]).show(ui, |ui| { ui.horizontal_top(|ui| for (ai, i, n, l) in [(false, ic::FEATHER, t("Simple and offline"), [t("Look at photos, stars, compare, edit, convert"), t("Photo map, city folders and films with music"), t("No AI, no bird names. It never goes to the internet.")]), (true, ic::ROBOT, t("With AI"), [t("Everything of the simple one"), t("Names of birds and animals, and a guess of the city"), t("An AI helper you can ask. News and search use the internet.")])] {
+                    ui.vertical(|ui| { ui.set_width(w); egui::Frame::new().fill(ui.visuals().widgets.inactive.weak_bg_fill).corner_radius(12).inner_margin(16).show(ui, |ui| { ui.set_width(w - 32.0); ui.set_min_height(270.0); ui.vertical_centered(|ui| { ui.label(RichText::new(i).size(42.0).color(ui.visuals().hyperlink_color)); ui.label(style::bold(n).size(19.0)); }); ui.add_space(6.0); for x in l { ui.horizontal_top(|ui| { ui.label(ic::CHECK); ui.add(egui::Label::new(x).wrap()); }); } ui.add_space(10.0);
+                        ui.vertical_centered(|ui| if ai && !there { ui.add(egui::Label::new(RichText::new(t("This is the small download without AI. The full program with AI is on the web page.")).small().weak()).wrap()); if ui.button(format!("{}  {}", ic::GLOBE, t("Open the web page"))).clicked() { let _ = sys::open("https://github.com/PureEye108/pure-view-with-ai/releases/latest".as_ref()); } } else if style::primary(ui, t("Choose this")).clicked() { said = Some(ai); }); }); });
+                }); });
+                ui.add_space(8.0); ui.label(RichText::new(t("You can change this at any time in the settings.")).weak());
+                if let Some(ai) = said { self.set_kind(ai); keep = false; if ai && !self.cfg.level_asked { self.dlg = Some(super::dialogs::Dialog::More(More::Level(None))); } }
             }
             More::Share => {
                 title(ui, t("Will you help to make the names better?")); ui.add(egui::Label::new(t("When you correct a bird name, the program can send it to the maker. With many corrections the AI learns to name birds better, for everybody.")).wrap()); ui.add_space(6.0);

@@ -897,3 +897,82 @@ The website shows on a map which birds are in Vietnam now, and where to find the
 What is new about birds? Tell me the news.|Có tin gì mới về chim? Kể cho tôi nghe.
 Vietnam|Việt Nam
 Ollama does not find the folder with its models. If they are on another drive, please connect that drive.|Ollama không tìm thấy thư mục chứa mô hình. Nếu mô hình nằm ở ổ đĩa khác, hãy cắm ổ đĩa đó vào.
+A film is still being made. Stop it first, or wait.|Phim vẫn đang được làm. Hãy dừng lại trước, hoặc chờ.
+All photos seen so far|Mọi ảnh đã xem
+Also give it to similar photos of the same moment that have no place yet|Gắn luôn cho các ảnh giống, chụp cùng lúc mà chưa có địa điểm
+An AI helper you can ask. News and search use the internet.|Trợ lý AI để hỏi. Tin tức và tìm kiếm dùng internet.
+Cameras with GPS write it. Or choose photos and press P.|Máy có GPS tự ghi. Hoặc chọn ảnh rồi bấm P.
+Choose this|Chọn cái này
+Cities and places|Thành phố và địa điểm
+Closer|Gần hơn
+Drawing the map ...|Đang vẽ bản đồ ...
+Everything of the simple one|Mọi thứ của bản đơn giản
+Film with music and a travel map|Phim có nhạc và bản đồ hành trình
+Films|Phim
+Give the place of a photo to similar photos of the same moment too|Gắn địa điểm của ảnh cho cả các ảnh giống, chụp cùng lúc
+Go to a city|Đến một thành phố
+How do you want to use the program?|Bạn muốn dùng chương trình thế nào?
+Let the AI look at the photo|Để AI xem ảnh
+Look at photos, stars, compare, edit, convert|Xem ảnh, chấm sao, so sánh, chỉnh sửa, đổi định dạng
+Looking for a hint ...|Đang tìm gợi ý ...
+Make a city folder for this place|Tạo thư mục thành phố cho nơi này
+Make a city folder with + and drag photos onto it.|Bấm + để tạo thư mục thành phố rồi kéo ảnh vào.
+Make a film|Làm phim
+Make a film from your photos, with music and a travel map|Làm phim từ ảnh của bạn, có nhạc và bản đồ hành trình
+Map|Bản đồ
+Name of a city or place|Tên thành phố hoặc địa điểm
+Names of birds and animals, and a guess of the city|Tên chim và thú, và đoán thành phố
+New city folder|Thư mục thành phố mới
+No AI, no bird names. It never goes to the internet.|Không AI, không tên chim. Không bao giờ vào internet.
+No photo here has a place yet.|Chưa có ảnh nào ở đây có địa điểm.
+No place yet|Chưa có địa điểm
+On the map: right click, then “Put the chosen photos here”.|Trên bản đồ: bấm chuột phải, rồi “Đặt các ảnh đã chọn vào đây”.
+Only a guess, it is often wrong.|Chỉ là phỏng đoán, hay sai.
+Open or close the list|Mở hoặc đóng danh sách
+Open the web page|Mở trang web
+Open this place in the web browser|Mở nơi này trong trình duyệt web
+Perhaps here?|Có lẽ ở đây?
+Photo map|Bản đồ ảnh
+Photo map (M)|Bản đồ ảnh (M)
+Photo map, city folders and films with music|Bản đồ ảnh, thư mục thành phố và phim có nhạc
+Photos from the map|Ảnh từ bản đồ
+Place of the photo|Địa điểm của ảnh
+Place taken away|Đã bỏ địa điểm
+Program|Chương trình
+Put the chosen photos here|Đặt các ảnh đã chọn vào đây
+Remove the empty city folder|Bỏ thư mục thành phố trống
+Show all photos on the map (B)|Hiện mọi ảnh trên bản đồ (B)
+Show on the map|Xem trên bản đồ
+Show these photos|Xem các ảnh này
+Simple and offline|Đơn giản, không cần mạng
+Take back|Hoàn lại
+Take back the last place|Hoàn lại địa điểm vừa gắn
+Take the place away|Bỏ địa điểm
+Taken back|Đã hoàn lại
+The AI could not tell the place from this photo.|AI không nhận ra nơi chụp từ ảnh này.
+The AI is looking. This can take a minute.|AI đang xem ảnh. Có thể mất một phút.
+The AI is not on this computer yet. Open the AI helper at the right side: it can install it.|Máy này chưa có AI. Hãy mở trợ lý AI ở bên phải: nó có thể cài đặt.
+The AI on this computer cannot see pictures. The model qwen3.5 can.|AI trên máy này không xem được ảnh. Mô hình qwen3.5 thì được.
+The AI on this computer guesses from what it sees. The photo does not leave the computer.|AI trên máy này đoán từ những gì thấy trong ảnh. Ảnh không rời khỏi máy.
+The film is ready. You find it in “Films”.|Phim đã xong. Bạn xem trong mục “Phim”.
+The place could not be saved.|Không lưu được địa điểm.
+Then drag photos onto it. No photo is copied or moved: it only gets the name of the place and appears in this list.|Sau đó kéo ảnh vào. Ảnh không bị sao chép hay di chuyển: chỉ được gắn tên địa điểm và hiện trong danh sách này.
+This folder|Thư mục này
+This is a list, not a folder. Drag photos onto a city at the left.|Đây là danh sách, không phải thư mục. Hãy kéo ảnh vào một thành phố ở bên trái.
+This is the small download without AI. The full program with AI is on the web page.|Đây là bản nhỏ không có AI. Bản đầy đủ có AI nằm trên trang web.
+Use my own name:|Dùng tên của tôi:
+Where was this?|Ảnh này chụp ở đâu?
+With AI|Có AI
+You can change this at any time in the settings.|Bạn có thể đổi bất cứ lúc nào trong phần cài đặt.
+Your places|Địa điểm của bạn
+a photo from about the same time is from there|một ảnh chụp gần giờ đó là ở đây
+from the GPS of the camera|từ GPS của máy ảnh
+photos of this folder have no place yet|ảnh trong thư mục này chưa có địa điểm
+photos with a place|ảnh có địa điểm
+similar photos|ảnh giống
+the name is in the folder|tên có trong thư mục
+the name is in the keywords|tên có trong từ khóa
+written by you|do bạn gắn
+Place|Địa điểm
+Where was this photo taken? (P)|Ảnh này chụp ở đâu? (P)
+Making the film:|Đang làm phim:

@@ -122,6 +122,22 @@ pub fn install(stop: &AtomicBool, told: impl Fn(u8, f32)) -> Result<(), String> 
     let want = std::env::var("PVAI_MODEL").unwrap_or_else(|_| small().into()); match ready(0) { Ready::Yes(l) if l.contains(&want) => Ok(()), Ready::Yes(_) | Ready::NoModel => { told(2, 0.0); pull(stop, |x| told(2, x)) } Ready::Bad(e) => Err(e), _ => Err(t("Ollama could not be installed.").into()) }
 }
 
+/// Lets the AI on this computer look at a photo and guess the town: name, country, how sure (0 to 100), why. The photo goes only to this computer's own address.
+pub fn see_place(jpeg: &[u8], taken: i64, stop: &AtomicBool) -> Result<(String, String, u8, String), String> {
+    use base64::Engine; let l = match ready(0) { Ready::Yes(l) => l, Ready::Install | Ready::NoModel => return Err(t("The AI is not on this computer yet. Open the AI helper at the right side: it can install it.").into()), Ready::Bad(e) => return Err(e), Ready::Key => vec![] };
+    let sees = |m: &String| matches!(quick(&(base(0) + "/api/show"), &[], Some(&json!({"model": m})), 15), Ok((200, s)) if serde_json::from_str::<Value>(&s).is_ok_and(|v| v["capabilities"].as_array().is_some_and(|c| c.iter().any(|x| x == "vision"))));
+    let Some(m) = l.iter().take(6).find(|m| sees(m)) else { return Err(t("The AI on this computer cannot see pictures. The model qwen3.5 can.").into()) }; let d = crate::meta::date_parts(taken); let when = if taken != 0 { format!(" It was taken in month {} of {}.", d[1], d[0]) } else { String::new() };
+    let q = format!("Where was this photo taken?{when} Look for signs, letters, buildings, landscape, plants, clothes and vehicles. Name the most likely town or city and its country. If the photo shows nothing that tells the place (only an animal, a plant or a face), give an empty city and sure 0. \"sure\" is a number from 0 to 100; be honest. Write \"why\" in one short sentence in {}.", lang::english_name());
+    let form = json!({"type": "object", "properties": {"city": {"type": "string"}, "country": {"type": "string", "description": "in English"}, "sure": {"type": "integer"}, "why": {"type": "string"}}, "required": ["city", "country", "sure", "why"]});
+    let mut b = json!({"model": m, "messages": [{"role": "user", "content": q, "images": [base64::engine::general_purpose::STANDARD.encode(jpeg)]}], "stream": false, "think": false, "format": form, "keep_alive": "10m", "options": {"num_ctx": 8192, "temperature": 0.1, "num_predict": 300}});
+    let url = base(0) + "/api/chat"; let mut r = send(&url, &[], Some(&b), 600, stop, |_| {})?; if r.0 == 400 && r.1.contains("think") { b.as_object_mut().unwrap().remove("think"); r = send(&url, &[], Some(&b), 600, stop, |_| {})?; } if r.0 != 200 { return Err(trouble(0, r.0, &r.1)); }
+    let v: Value = serde_json::from_str(&r.1).unwrap_or(Value::Null); place_answer(v["message"]["content"].as_str().unwrap_or("")).ok_or_else(|| t("The AI could not tell the place from this photo.").to_string())
+}
+fn place_answer(s: &str) -> Option<(String, String, u8, String)> {
+    let v: Value = serde_json::from_str(&s[s.find('{')?..=s.rfind('}')?]).ok()?; let g = |k: &str| v[k].as_str().unwrap_or("").trim().to_string(); let c = g("city"); let low = c.to_lowercase(); let sure = v["sure"].as_f64().unwrap_or(0.0); let sure = if sure > 0.0 && sure <= 1.0 && !v["sure"].is_i64() { sure * 100.0 } else { sure };
+    if c.is_empty() || sure < 1.0 || ["unknown", "none", "n/a", "not known", "không rõ", "không xác định"].contains(&low.as_str()) { return None; } Some((c.split(',').next().unwrap_or("").trim().to_string(), g("country"), sure.clamp(1.0, 95.0) as u8, cut(&g("why"), 260)))
+}
+
 // ---------- the conversation ----------
 /// Asks the window to do something, and waits for what it says.
 pub type Act = Box<dyn Fn(&str, &Value) -> String + Send>;
@@ -140,7 +156,7 @@ fn tools(web: bool) -> Value {
         f("bird_facts", "Looks up a bird in the program's own list: English, Vietnamese and Latin name, how to recognize it, whether it is known in the country.", json!({"name": s("bird name in English, Vietnamese or Latin")}), &["name"]),
         f("my_bird_list", "The user's own life list: birds he has photographed, with first and last date and number of photos.", json!({"search": s("part of a name, or empty for a summary")}), &[]),
         f("show_only", "Filters the photos on the screen. Leave out what is not wanted. Without anything: shows all photos again.", json!({"text": s("bird name or word"), "stars": i("at least this many stars, 1 to 5"), "sharp": {"type": "boolean", "description": "only photos whose bird is in focus"}}), &[]),
-        f("open_window", "Opens a part of the program.", json!({"what": {"type": "string", "enum": ["check_names", "bird_list", "folders_by_bird", "light_medium_heavy", "settings", "keys", "import", "groups", "compare", "slide_show", "edit", "full_screen", "all_photos"]}}), &["what"]),
+        f("open_window", "Opens a part of the program.", json!({"what": {"type": "string", "enum": ["check_names", "bird_list", "folders_by_bird", "light_medium_heavy", "settings", "keys", "import", "photo_map", "place_of_photo", "film_studio", "groups", "compare", "slide_show", "edit", "full_screen", "all_photos"]}}), &["what"]),
         f("birds_in_vietnam", "Calendar of 764 birds of Vietnam from the website Chim Ve: when a bird comes and goes, where to see it, what can be seen at a place or in a month. Use it for every question about where or when to see or photograph birds in Vietnam.", json!({"bird": s("bird name, or empty"), "place": s("place or province in Vietnam, or empty"), "month": s("month, or empty for now")}), &[]),
         f("go_to_photo", "Moves to another photo.", json!({"where": {"type": "string", "enum": ["next", "previous", "first", "last"]}}), &["where"]),
         f("give_stars", "Suggests stars for the selected photos. The user has to press Yes.", json!({"stars": i("0 to 5")}), &["stars"]),
@@ -307,5 +323,10 @@ mod tests {
     #[test] fn pieces() { let m = whole("{\"message\":{\"content\":\"Hel\"}}\n{\"message\":{\"content\":\"lo\",\"tool_calls\":[{\"function\":{\"name\":\"a\"}}]}}\n{\"message\":{\"content\":\"\"},\"done\":true}\n").unwrap(); assert_eq!(m["content"], "Hello"); assert_eq!(m["tool_calls"].as_array().unwrap().len(), 1); assert!(whole("nothing").is_none()); }
     #[test] fn wrong_language_is_noticed() { assert!(strange("您可以查看您的鸟类列表", "Welche Vögel?")); assert!(!strange("Das ist ein Eisvogel (翠鸟).", "Welcher Vogel?")); assert!(!strange("您可以查看您的鸟类列表", "这是什么鸟？")); }
     #[test] fn quoting() { assert_eq!(quote("a\"b\\n\n"), "a\\\"b\\\\n\\n"); }
+    #[test]
+    fn place_answers() {
+        assert_eq!(place_answer("```json\n{\"city\": \"Hội An, Quảng Nam\", \"country\": \"Vietnam\", \"sure\": 80, \"why\": \"lanterns\"}```"), Some(("Hội An".into(), "Vietnam".into(), 80, "lanterns".into())));
+        assert_eq!(place_answer("{\"city\": \"Unknown\", \"country\": \"\", \"sure\": 30, \"why\": \"\"}"), None); assert_eq!(place_answer("{\"city\": \"Rome\", \"country\": \"Italy\", \"sure\": 0}"), None); assert_eq!(place_answer("I do not know"), None); assert_eq!(place_answer("{\"city\": \"Rome\", \"country\": \"Italy\", \"sure\": 0.7}").unwrap().2, 70);
+    }
     #[test] fn models_in_order() { let mut v = vec!["gemini-2.5-flash", "gemini-3.8-flash", "gemini-4-argon"]; v.sort_by_key(|n| rank(1, n)); assert_eq!(v[0], "gemini-3.8-flash"); assert!(!talks(1, "gemini-embedding-2")); assert!(talks(2, "gpt-9-mini")); }
 }

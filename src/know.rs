@@ -69,7 +69,7 @@ fn birds() -> Option<Arc<Birds>> {
     let mut b = B.lock().unwrap_or_else(|e| e.into_inner()); if b.is_none() { *b = places(BIRD_FILE).into_iter().find(|p| p.is_file()).and_then(|p| match Birds::read(&p) { Some(b) => Some(Arc::new(b)), None => { crate::store::log(&format!("{}: not a good bird file", p.display())); None } }); } b.clone()
 }
 pub fn have_birds() -> bool { brain::have(1) }
-pub fn have_animals() -> bool { places(ANIMAL_FILE).iter().any(|p| p.is_file()) }
+pub fn have_animals() -> bool { !crate::store::simple() && places(ANIMAL_FILE).iter().any(|p| p.is_file()) }
 /// Counts how much one bird is expected: natural logarithm of its share of all birds seen.
 const NEVER: f32 = -19.6; const RARE: f32 = -15.0;
 /// The honest answer.

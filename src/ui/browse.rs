@@ -18,6 +18,8 @@ fn tool(ui: &mut egui::Ui, i: &str, name: &str, key: &str, on: bool) -> bool {
 }
 pub fn item(ui: &mut egui::Ui, i: &str, name: &str, key: &str) -> bool { let c = ui.add(egui::Button::new(format!("{i}   {name}")).shortcut_text(key).fill(Color32::TRANSPARENT).stroke(Stroke::NONE)).clicked(); if c { ui.close(); } c }
 
+/// The name of a folder, or of a list of photos from many folders.
+fn nice(d: &Path) -> String { match crate::place::city_of(d) { Some((n, _)) => n, None if crate::place::is_list(d) => t("Photos from the map").into(), None => d.display().to_string() } }
 impl App {
     pub fn browse(&mut self, ctx: &egui::Context) {
         egui::TopBottomPanel::top("menu").frame(egui::Frame::side_top_panel(&ctx.style()).inner_margin(egui::Margin::symmetric(8, 4))).show_separator_line(false).show(ctx, |ui| self.menus(ui));
@@ -30,7 +32,9 @@ impl App {
             ui.menu_button(t("File"), |ui| self.file_menu(ui));
             let narrow = ui.available_width() < 1100.0; if narrow { ui.spacing_mut().item_spacing.x = 2.0; ui.spacing_mut().button_padding.x = 7.0; }
             if ui.button(if narrow { style::bold(ic::DOWNLOAD_SIMPLE) } else { style::bold(format!("{}  {}", ic::DOWNLOAD_SIMPLE, t("Import from camera"))) }).on_hover_text(format!("{} (Ctrl+Shift+I)", t("Import from camera"))).clicked() { self.start_import(); }
-            if ui.add_enabled(!self.shown.is_empty(), egui::Button::new(if narrow { style::bold(ic::BIRD) } else { style::bold(format!("{}  {}", ic::BIRD, t("Bird name"))) })).on_hover_text(format!("{} (N)", t("Which bird is it? See the name or correct it"))).clicked() { self.ask_bird(false); }
+            if ui.add(egui::Button::new(if narrow { style::bold(ic::MAP_TRIFOLD) } else { style::bold(format!("{}  {}", ic::MAP_TRIFOLD, t("Map"))) })).on_hover_text(t("Photo map (M)")).clicked() { self.open_map(); }
+            if ui.add(egui::Button::new(if narrow { style::bold(ic::FILM_STRIP) } else { style::bold(format!("{}  {}", ic::FILM_STRIP, t("Films"))) })).on_hover_text(t("Make a film from your photos, with music and a travel map")).clicked() { let v = if self.film.is_some() && self.sel.len() < 2 { vec![] } else { self.film_targets() }; self.make_film(v); }
+            if !self.simple() && ui.add_enabled(!self.shown.is_empty(), egui::Button::new(if narrow { style::bold(ic::BIRD) } else { style::bold(format!("{}  {}", ic::BIRD, t("Bird name"))) })).on_hover_text(format!("{} (N)", t("Which bird is it? See the name or correct it"))).clicked() { self.ask_bird(false); }
             ui.menu_button(t("View"), |ui| {
                 ui.menu_button(format!("{}   {}", ic::LAYOUT, t("Layout")), |ui| self.layout_menu(ui));
                 ui.menu_button(format!("{}   {}", ic::FUNNEL, t("Show only")), |ui| self.filter_menu(ui));
@@ -63,15 +67,15 @@ impl App {
                 if let Some(d) = self.dir.clone() { let has = self.cfg.favs.contains(&d); if item(ui, ic::BOOKMARK_SIMPLE, if has { t("Remove this folder from the favorites") } else { t("Add this folder to the favorites") }, "") { if has { self.cfg.favs.retain(|x| *x != d); } else { self.cfg.favs.push(d); } } ui.separator(); }
                 for f in self.cfg.favs.clone() { if item(ui, ic::FOLDER, &f.display().to_string(), "") { self.go(f); } }
             });
-            ui.menu_button(t("Birds"), |ui| { self.bird_items(ui); ui.separator(); ui.checkbox(&mut self.cfg.auto_names, t("Name the birds by itself")); ui.checkbox(&mut self.cfg.show_told, t("Show the names under the pictures")); });
+            if !self.simple() { ui.menu_button(t("Birds"), |ui| { self.bird_items(ui); ui.separator(); ui.checkbox(&mut self.cfg.auto_names, t("Name the birds by itself")); ui.checkbox(&mut self.cfg.show_told, t("Show the names under the pictures")); }); }
             ui.menu_button(t("Create"), |ui| self.create_menu(ui));
             ui.menu_button(t("Tools"), |ui| self.tools_menu(ui));
             ui.menu_button(t("Help"), |ui| {
-                if item(ui, ic::ROBOT, t("Ask the AI helper"), "F8") { self.toggle_chat(); }
+                if !self.simple() && item(ui, ic::ROBOT, t("Ask the AI helper"), "F8") { self.toggle_chat(); }
                 if item(ui, ic::KEYBOARD, t("Keys and help"), "F1") { self.dlg = Some(Dialog::Help); }
                 if item(ui, ic::BOOK_OPEN, t("Guide"), "") { let n = if self.cfg.lang == 1 { "HUONG DAN.html" } else { "GUIDE.html" }; match std::env::current_exe().ok().and_then(|e| Some(e.parent()?.join(n))).filter(|p| p.is_file()) { Some(p) => { let _ = sys::open(p.as_os_str()); } None => self.dlg = Some(Dialog::Help) } }
                 ui.menu_button(format!("{}   {}", ic::TRANSLATE, t("Language")), |ui| egui::ScrollArea::vertical().max_height(520.0).show(ui, |ui| { ui.set_min_width(250.0); for i in crate::lang::there() { let l = crate::lang::LIST[i]; if ui.radio(self.cfg.lang == i, if l[1] == l[2] { l[1].to_string() } else { format!("{}  ·  {}", l[1], l[2]) }).clicked() { self.speak(ui.ctx(), i); ui.close(); } } }));
-                if item(ui, ic::PAPER_PLANE_TILT, t("Tell us about a problem"), "") { self.dlg = Some(Dialog::More(More::Problem(String::new(), true, None))); }
+                if !self.simple() && item(ui, ic::PAPER_PLANE_TILT, t("Tell us about a problem"), "") { self.dlg = Some(Dialog::More(More::Problem(String::new(), true, None))); }
                 if item(ui, ic::SPARKLE, t("Look for a new version"), "") { let _ = sys::open("https://github.com/PureEye108/pure-view-with-ai/releases/latest".as_ref()); }
                 ui.separator(); if item(ui, ic::GLOBE, "pureeye.art", "") { let _ = sys::open(super::more::SITE.as_ref()); }
                 if item(ui, ic::INFO, t("About and contact"), "") { self.dlg = Some(Dialog::More(More::About)); }
@@ -89,12 +93,12 @@ impl App {
         let one = !self.targets().is_empty();
         if !short {
         if item(ui, ic::FOLDER_OPEN, t("Open a folder"), "Ctrl+O") { self.pick_folder(); }
-        if self.mode == Mode::Browse { if let Some(d) = self.dir.clone() { if item(ui, ic::FOLDER_PLUS, t("New folder"), "Ctrl+Shift+N") { self.dlg = Some(Dialog::Name(d, t("New folder").into(), false)); } } }
+        if self.mode == Mode::Browse { if let Some(d) = self.dir.clone().filter(|d| !crate::place::is_list(d)) { if item(ui, ic::FOLDER_PLUS, t("New folder"), "Ctrl+Shift+N") { self.dlg = Some(Dialog::Name(d, t("New folder").into(), false)); } } }
         ui.separator();
         }
         ui.add_enabled_ui(one, |ui| {
             if item(ui, ic::SLIDERS, t("Edit"), "E") { self.start_edit(); }
-            if item(ui, ic::HASH, t("Keywords"), "G") { self.edit_words(); } if item(ui, ic::BIRD, t("Name of the bird or animal"), "N") { self.ask_bird(false); }
+            if item(ui, ic::HASH, t("Keywords"), "G") { self.edit_words(); } if !self.simple() && item(ui, ic::BIRD, t("Name of the bird or animal"), "N") { self.ask_bird(false); }
             if item(ui, ic::FLOPPY_DISK, t("Save as another format"), "") { self.dlg = Some(Dialog::convert(self.targets())); }
             ui.menu_button(format!("{}   {}", ic::ARROW_SQUARE_OUT, t("Open with")), |ui| { for (i, p) in self.programs().into_iter().enumerate() { if item(ui, ic::ARROW_SQUARE_OUT, &sys::program_name(&p), if i == 0 { "Ctrl+E" } else { "" }) { self.open_in(&p); } } if item(ui, ic::PLUS, t("Add a program"), "") { self.add_program(); } });
             if item(ui, ic::FOLDER_SIMPLE, t("Show in the file manager"), "W") { self.reveal(); }
@@ -145,6 +149,7 @@ impl App {
         ui.label(style::bold(t("Hold the mouse button")).small()); for (n, s) in [(0, t("Whole screen moves to this place")), (1, t("Round magnifier")), (2, t("Square magnifier"))] { ui.radio_value(&mut self.cfg.lens, n, s); }
     }
     pub fn create_menu(&mut self, ui: &mut egui::Ui) {
+        if item(ui, ic::FILM_STRIP, t("Film with music and a travel map"), "") { let v = self.film_targets(); self.make_film(v); } ui.separator();
         if item(ui, ic::GRID_FOUR, t("Contact sheet"), "") { self.dlg = Some(Dialog::Sheet(self.targets())); }
         if item(ui, ic::ROWS, t("Picture strip"), "") { self.dlg = Some(Dialog::Strip(self.targets(), false, 1200, 20)); }
         if item(ui, ic::FILE_PDF, t("PDF from pictures"), "") { self.dlg = Some(Dialog::Pdf(self.targets(), true, 2400)); }
@@ -158,7 +163,8 @@ impl App {
         if item(ui, ic::USERS_THREE, t("Groups: people, birds, animals, similar shots"), "U") { self.toggle_groups(); }
         if item(ui, ic::IMAGES, t("Find similar pictures"), "") { self.find_similar(); }
         if item(ui, ic::SCAN, t("Scan a picture"), "") { if let Err(e) = sys::scan() { self.fail(e); } }
-        ui.separator(); self.bird_items(ui);
+        if !self.simple() { ui.separator(); self.bird_items(ui); }
+        ui.separator(); if item(ui, ic::MAP_TRIFOLD, t("Photo map (M)"), "M") { self.open_map(); } if item(ui, ic::MAP_PIN, t("Place of the photo"), "P") { self.ask_place(); } if self.geo.undo.is_some() && item(ui, ic::ARROW_U_UP_LEFT, t("Take back the last place"), "") { self.undo_place(); }
         ui.separator();
         if item(ui, ic::ARROW_COUNTER_CLOCKWISE, t("Turn left without loss"), "L") { self.turn(8); }
         if item(ui, ic::ARROW_CLOCKWISE, t("Turn right without loss"), "R") { self.turn(6); }
@@ -180,9 +186,9 @@ impl App {
             let (n, h) = match self.programs().first() { Some(p) => (p.file_stem().unwrap_or_default().to_string_lossy().into_owned(), format!("{} (Ctrl+E)", sys::program_name(p))), None => (t("Open with").to_string(), "Ctrl+E".to_string()) };
             // number, icon, name, key, how important it is when the window is narrow (1 stays longest). Number 0 is a line
             let line = (0u8, "", "", "", 0u8);
-            let l: Vec<(u8, &str, &str, &str, u8)> = vec![(1, ic::FOLDER_OPEN, t("Open"), "Ctrl+O", 1), (2, ic::DOWNLOAD_SIMPLE, t("Import"), t("Photos from a card or camera"), 1), (3, ic::USERS_THREE, t("Groups"), "U", 2), (4, ic::ARROWS_OUT, t("Full screen"), "Enter", 1), (5, ic::COLUMNS, t("Compare"), "C", 2), (6, ic::PLAY, t("Slide show"), "S", 3), line,
+            let l: Vec<(u8, &str, &str, &str, u8)> = vec![(1, ic::FOLDER_OPEN, t("Open"), "Ctrl+O", 1), (2, ic::DOWNLOAD_SIMPLE, t("Import"), t("Photos from a card or camera"), 1), (3, ic::USERS_THREE, t("Groups"), "U", 2), (4, ic::ARROWS_OUT, t("Full screen"), "Enter", 1), (5, ic::COLUMNS, t("Compare"), "C", 2), (6, ic::PLAY, t("Slide show"), "S", 3), (23, ic::MAP_PIN, t("Place"), t("Where was this photo taken? (P)"), 2), line,
                 (19, ic::SEAL_CHECK, t("Check names"), "Q", 1), (20, ic::NOTEBOOK, t("Bird list"), t("My bird list"), 2), (22, ic::ROBOT, t("Ask AI"), t("AI helper: ask anything (F8)"), 1), (21, ic::FOLDERS, t("By bird"), t("Folders by bird"), 3), (8, ic::SLIDERS, t("Edit"), "E", 2), (9, ic::ARROW_SQUARE_OUT, &n, &h, 2), (10, ic::ARROW_COUNTER_CLOCKWISE, t("Left"), "L", 4), (11, ic::ARROW_CLOCKWISE, t("Right"), "R", 4), line,
-                (12, ic::COPY, t("Copy"), "Ctrl+K", 1), (13, ic::COPY_SIMPLE, t("Group copy"), t("With RAW, JPEG, edited versions, stars and keywords (Ctrl+Shift+K)"), 1), (14, ic::FOLDER_SIMPLE_PLUS, t("Move"), "Ctrl+M", 3), (15, ic::TRASH, t("Delete"), "Del", 1), line, (16, ic::STACK, t("Convert"), t("Convert many pictures"), 5), (17, ic::TEXTBOX, t("Rename"), "F2", 5), (18, ic::GRID_FOUR, t("Sheet"), t("Contact sheet"), 6)];
+                (12, ic::COPY, t("Copy"), "Ctrl+K", 1), (13, ic::COPY_SIMPLE, t("Group copy"), t("With RAW, JPEG, edited versions, stars and keywords (Ctrl+Shift+K)"), 1), (14, ic::FOLDER_SIMPLE_PLUS, t("Move"), "Ctrl+M", 3), (15, ic::TRASH, t("Delete"), "Del", 1), line, (16, ic::STACK, t("Convert"), t("Convert many pictures"), 5), (17, ic::TEXTBOX, t("Rename"), "F2", 5), (18, ic::GRID_FOUR, t("Sheet"), t("Contact sheet"), 6)].into_iter().filter(|x| !self.simple() || !(19..=22).contains(&x.0)).collect();
             let wide = |ui: &egui::Ui, n: &str| ui.painter().layout_no_wrap(n.into(), FontId::proportional(12.0), Color32::WHITE).size().x.max(38.0) + 16.0;
             // what does not fit goes into the menu at the end, the least important first
             let room = ui.available_width() - 190.0; let mut top = 6u8;
@@ -191,7 +197,7 @@ impl App {
             let mut go = 0; let mut last_line = true;
             for x in &l { if x.0 == 0 { if !last_line { ui.separator(); last_line = true; } continue; } if x.4 > top { continue; } last_line = false; ui.add_enabled_ui(some || x.0 < 4, |ui| if tool(ui, x.1, x.2, x.3, x.0 == 3 && self.groups.on) { go = x.0; }); }
             if top < 6 { let r = ui.menu_button(RichText::new(format!("{}  {}", ic::DOTS_THREE, t("More"))).size(15.0), |ui| for x in l.iter().filter(|x| x.0 > 0 && x.4 > top) { ui.add_enabled_ui(some || x.0 < 4, |ui| if item(ui, x.1, x.2, if x.3.chars().count() < 10 { x.3 } else { "" }) { go = x.0; }); }); r.response.on_hover_text(t("More tools")); }
-            match go {
+            match go { 23 => self.ask_place(),
                 1 => self.pick_folder(), 2 => self.start_import(), 3 => self.toggle_groups(), 4 => self.set_mode(Mode::Full), 5 => self.start_compare(), 6 => self.start_slides(), 7 => self.ask_bird(false), 8 => self.start_edit(), 9 => self.open_outside(), 10 => self.turn(8), 11 => self.turn(6),
                 12 => self.dlg = Some(Dialog::Send(self.targets(), false)), 13 => self.copy_deep(), 14 => self.dlg = Some(Dialog::Send(self.targets(), true)), 15 => { let v = self.targets(); if self.cfg.ask_delete { self.dlg = Some(Dialog::Delete(v)); } else { self.delete(v); } }
                 16 => self.dlg = Some(Dialog::convert(self.targets())), 17 => self.start_rename(), 18 => self.dlg = Some(Dialog::Sheet(self.targets())), 19 => self.start_check(), 20 => self.life(), 21 => self.start_sort(), 22 => self.toggle_chat(), _ => {}
@@ -207,10 +213,11 @@ impl App {
         let before = (self.filter.clone(), self.cfg.sort, self.cfg.desc);
         ui.horizontal_wrapped(|ui| {
             ui.add_enabled_ui(!self.back.is_empty(), |ui| if style::icon(ui, ic::ARROW_LEFT, t("Back"), false).clicked() { self.go_back(); }); ui.add_enabled_ui(!self.fwd.is_empty(), |ui| if style::icon(ui, ic::ARROW_RIGHT, t("Forward"), false).clicked() { self.go_forward(); });
-            ui.menu_button(ic::CLOCK_COUNTER_CLOCKWISE, |ui| { ui.set_min_width(320.0); ui.label(style::bold(t("Folders you opened last")).small()); for d in self.cfg.history.clone() { if item(ui, ic::FOLDER, &d.display().to_string(), "") { self.go(d); } } }).response.on_hover_text(t("Folders you opened last"));
-            if style::icon(ui, ic::ARROW_UP, t("Folder above (Backspace)"), false).clicked() { if let Some(d) = self.dir.as_ref().and_then(|d| d.parent()).map(|d| d.to_path_buf()) { self.go(d); } }
+            ui.menu_button(ic::CLOCK_COUNTER_CLOCKWISE, |ui| { ui.set_min_width(320.0); ui.label(style::bold(t("Folders you opened last")).small()); for d in self.cfg.history.clone() { if item(ui, if crate::place::is_list(&d) { ic::MAP_PIN } else { ic::FOLDER }, &nice(&d), "") { self.go(d); } } }).response.on_hover_text(t("Folders you opened last"));
+            if style::icon(ui, ic::ARROW_UP, t("Folder above (Backspace)"), false).clicked() { if let Some(d) = self.dir.as_ref().filter(|d| !crate::place::is_list(d)).and_then(|d| d.parent()).map(|d| d.to_path_buf()) { self.go(d); } }
             // the path, every part can be clicked
-            if let Some(d) = self.dir.clone() {
+            if let Some(d) = self.dir.clone().filter(|d| crate::place::is_list(d)) { ui.label(style::bold(format!("{}  {}", ic::MAP_PIN, nice(&d)))); }
+            else if let Some(d) = self.dir.clone() {
                 let parts: Vec<PathBuf> = d.ancestors().map(|p| p.to_path_buf()).collect::<Vec<_>>().into_iter().rev().collect();
                 let skip = parts.len().saturating_sub(if ui.ctx().screen_rect().width() < 950.0 { 1 } else { 3 });
                 ui.spacing_mut().item_spacing.x = 3.0;
@@ -271,18 +278,22 @@ impl App {
                 let i = f.info.clone().unwrap_or_default();
                 if let Some(s) = style::stars(ui, i.rating, 16.0) { self.rate(Some(s), None); }
                 ui.separator();
-                let mut v = vec![f.name.clone()]; if i.w > 0 { v.push(format!("{} × {}", i.w, i.h)); } v.push(style::bytes(f.size)); v.push(meta::date_text(f.when())); let l = style::shot_line(&i); if !l.is_empty() { v.push(l); } if !i.words.is_empty() { v.push(i.words.iter().map(|w| format!("#{w}")).collect::<Vec<_>>().join(" ")); }
+                let mut v = vec![f.name.clone()]; if i.w > 0 { v.push(format!("{} × {}", i.w, i.h)); } v.push(style::bytes(f.size)); v.push(meta::date_text(f.when())); let l = style::shot_line(&i); if !l.is_empty() { v.push(l); } if let Some(s) = self.place_line(&f.path) { v.push(format!("{} {s}", ic::MAP_PIN)); } if !i.words.is_empty() { v.push(i.words.iter().map(|w| format!("#{w}")).collect::<Vec<_>>().join(" ")); }
                 ui.add(egui::Label::new(v.join("   |   ")).truncate());
             }
             if self.naming() && !self.groups.on { let n = self.missing(); if n > 0 { ui.separator(); ui.spinner(); ui.label(format!("{} {} / {}", t("Naming the birds"), self.files.len() - n, self.files.len())); } }
             let n = self.unmeasured(); if n > 0 { ui.separator(); ui.spinner(); ui.label(format!("{} {} / {}", t("Checking the focus"), self.files.len() - n, self.files.len())); }
+            if let Some(x) = self.film.as_ref().and_then(|f| f.making()) { ui.separator(); if ui.add(egui::Button::new(format!("{}  {} {:.0} %", ic::FILM_STRIP, t("Making the film:"), x * 100.0)).fill(style::accent(ui).gamma_multiply(0.5))).clicked() { self.make_film(vec![]); } }
             if self.loading { ui.spinner(); }
         });
     }
     pub fn folders(&mut self, ui: &mut egui::Ui) {
+        // the cities stay in sight, so that photos can always be dragged there
+        ui.add_space(6.0); let most = (ui.available_height() * 0.42).max(110.0); ui.scope(|ui| { ui.style_mut().spacing.item_spacing.y = 1.0; self.city_rows(ui, most); }); ui.separator();
         egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
             ui.style_mut().spacing.item_spacing.y = 1.0; ui.add_space(6.0);
             if !self.cfg.favs.is_empty() { ui.label(style::bold(t("Favorites")).small()); for f in self.cfg.favs.clone() { self.folder_row(ui, &f, None, 0, ic::STAR); } ui.add_space(8.0); }
+
             ui.label(style::bold(t("Folders")).small());
             for (n, p) in self.places.clone() { let drive = sys::is_drive(&p); let i = if drive { ic::HARD_DRIVE } else { match n.as_str() { "Pictures" => ic::IMAGES, "Desktop" => ic::DESKTOP, "Downloads" => ic::DOWNLOAD_SIMPLE, _ => ic::HOUSE } }; let n = match n.as_str() { "Pictures" => t("Pictures").to_string(), "Desktop" => t("Desktop").to_string(), "Downloads" => t("Downloads").to_string(), _ => n }; let show_children = drive || !self.dir.as_ref().is_some_and(|d| self.places.iter().any(|q| sys::is_drive(&q.1) && d.starts_with(&q.1))) || !self.open.contains(&p); self.folder_row(ui, &p, Some(n), 0, i); if !show_children { continue; } }
         });

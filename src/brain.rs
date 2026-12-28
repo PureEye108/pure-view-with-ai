@@ -29,7 +29,9 @@ fn whole(name: &str) -> Option<PathBuf> {
     let p = file(name)?; if !matches!(name, "bioclip-gpu.onnx" | "bioclip-cpu.onnx") { return Some(p); } let b = file("bioclip.bin")?; if b.parent() == p.parent() { return Some(p); }
     let to = b.with_file_name(name); let len = |p: &PathBuf| std::fs::metadata(p).map(|m| m.len()).ok(); if len(&to) != len(&p) { std::fs::copy(&p, &to).ok()?; } Some(to)
 }
-pub fn have(l: u8) -> bool { FILES[(l.clamp(1, 3) - 1) as usize].iter().all(|f| file(f).is_some()) && file("birds.dat").is_some() }
+/// Are the bird models here, whether they are wanted or not?
+pub fn there() -> bool { FILES[0].iter().all(|f| file(f).is_some()) && file("birds.dat").is_some() }
+pub fn have(l: u8) -> bool { !crate::store::simple() && FILES[(l.clamp(1, 3) - 1) as usize].iter().all(|f| file(f).is_some()) && file("birds.dat").is_some() }
 
 // ---------- large files that came in parts ----------
 static JOINING: AtomicBool = AtomicBool::new(false);

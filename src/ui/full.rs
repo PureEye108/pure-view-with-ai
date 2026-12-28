@@ -208,6 +208,8 @@ impl App {
                 for k in 0..f.stars().max(0) { style::star(ui.painter(), pos2(r.left() + 14.0 + k as f32 * 13.0, r.bottom() - 11.0), 12.0, true, style::STAR); }
                 if f.stars() == -1 { ui.painter().text(pos2(r.left() + 14.0, r.bottom() - 11.0), Align2::CENTER_CENTER, ic::PROHIBIT, FontId::proportional(14.0), Color32::from_rgb(235, 90, 90)); }
                 let mut x = r.right() - 14.0; if f.label() > 0 { style::label_dot(ui.painter(), Rect::from_center_size(pos2(x, r.bottom() - 11.0), vec2(13.0, 13.0)), f.label()); x -= 18.0; } if self.tags.contains(&f.path) { ui.painter().text(pos2(x, r.bottom() - 11.0), Align2::CENTER_CENTER, ic::TAG, FontId::proportional(13.0), ui.visuals().hyperlink_color); }
+                // pulled out of the strip: the picture is carried, for example to a city or a folder
+                if !flying && self.dlg.is_none() { let (hit, down, at) = ui.input(|i| (i.pointer.primary_pressed(), i.pointer.primary_down(), i.pointer.hover_pos())); let c = ui.clip_rect(); if hit && at.is_some_and(|q| r.intersect(c).contains(q)) { self.pulled = Some(f.path.clone()); } if !down { self.pulled = None; } else if self.drag.is_none() && self.pulled.as_ref() == Some(&f.path) && at.is_some_and(|q| q.y < c.top() - 4.0 || q.y > c.bottom() + 24.0) { self.pulled = None; self.drag = Some(if self.sel.contains(&f.path) { self.targets() } else { vec![f.path.clone()] }); } }
                 if e.clicked() || (e.secondary_clicked() && !self.sel.contains(&f.path)) { go = Some(i); } if e.double_clicked() && !flying { big = true; }
                 if !flying { let e = e.on_hover_text(&f.name); e.context_menu(|ui| self.picture_menu(ui)); } }
         });

@@ -65,7 +65,7 @@ impl Work {
             if f.info.is_none() {
                 let i = self.store.info(&k);
                 // stars can change in the small file beside the picture, so that file is always read
-                let i = match i { Some(i) if decode::is_jpeg(&f.path) => i, Some(i) if !meta::sidecars(&f.path).iter().any(|s| s.exists()) && i.rating == 0 && i.label == 0 && i.words.is_empty() => i, _ => { let i = meta::read(&f.path); self.store.put_info(&k, &i); i } };
+                let i = match i { Some(i) if decode::is_jpeg(&f.path) => i, Some(i) if !meta::sidecars(&f.path).iter().any(|s| s.exists()) && i.rating == 0 && i.label == 0 && i.words.is_empty() && i.city.is_empty() && i.spot.is_none() => i, _ => { let i = meta::read(&f.path); self.store.put_info(&k, &i); i } };
                 self.send(Msg::Info(f.path.clone(), i));
             }
             if thumb {
@@ -111,7 +111,10 @@ impl Work {
             w.send(Msg::List(id, Ok(v)));
         });
     }
+    /// Files from anywhere instead of a folder. Those that are not there now (another drive) are left out.
+    pub fn list_these(self: &Arc<Self>, id: u64, v: Vec<PathBuf>) { let w = self.clone(); std::thread::spawn(move || { let l = v.iter().filter_map(|p| File::read(p)).collect(); w.send(Msg::List(id, Ok(l))); }); }
     pub fn tree(self: &Arc<Self>, dir: PathBuf) {
+        if crate::place::is_list(&dir) { self.send(Msg::Tree(dir, vec![])); return; }
         let w = self.clone();
         std::thread::spawn(move || {
             let mut v: Vec<PathBuf> = std::fs::read_dir(&dir).map(|r| r.flatten().filter(|e| { let n = e.file_name(); let n = n.to_string_lossy(); !n.starts_with('.') && !n.starts_with('$') && n != "System Volume Information" && e.path().is_dir() }).map(|e| e.path()).collect()).unwrap_or_default();

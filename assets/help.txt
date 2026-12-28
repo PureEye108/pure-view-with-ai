@@ -94,3 +94,23 @@ ai helper open close button side mo dong tro ly ai nut ben phai
 How do I open or close the AI helper?|Mở hoặc đóng trợ lý AI thế nào?
 Click the tall AI button at the right edge of the window, or press F8. Click it again to close. A yellow number means new bird news.|Bấm nút AI cao ở mép phải cửa sổ, hoặc nhấn F8. Bấm lần nữa để đóng. Số màu vàng là có tin mới về chim.
 
+
+map gps place where photos on a map city ban do anh gps dia diem noi chup xem tren ban do
+How do I see my photos on a map?|Làm sao xem ảnh trên bản đồ?
+Click “Map” in the menu or press M. The map works without the internet. Photos with GPS or with a city are on it. Click a picture on the map to see all photos from there. Turn the mouse wheel to zoom.|Bấm “Bản đồ” trên menu hoặc nhấn M. Bản đồ dùng được khi không có internet. Ảnh có GPS hoặc có thành phố đều hiện trên đó. Bấm vào ảnh trên bản đồ để xem mọi ảnh ở nơi đó. Lăn chuột để phóng to.
+
+city folder tag place drag photos give name undo thu muc thanh pho keo anh gan dia diem hoan lai
+How do I make a city folder?|Làm sao tạo thư mục thành phố?
+At the left, above the folders, click + beside “Cities and places” and write the city. Then drag photos onto it. No photo is copied or moved, it only gets the place. Similar photos of the same moment get it too. “Take back” undoes it. Or press P for the chosen photos.|Ở bên trái, phía trên danh sách thư mục, bấm + cạnh “Thành phố và địa điểm” và viết tên thành phố. Sau đó kéo ảnh vào. Ảnh không bị sao chép hay di chuyển, chỉ được gắn địa điểm. Các ảnh giống, chụp cùng lúc cũng được gắn. “Hoàn lại” để bỏ. Hoặc nhấn P cho các ảnh đã chọn.
+
+guess city which city ai look photo unknown place doan thanh pho anh chup o dau
+Can the program guess the city?|Chương trình có đoán được thành phố không?
+Choose the photo and press P. It looks for the name in the folder and for photos from the same time. With the AI on your computer, “Let the AI look at the photo” also guesses from the picture. The guess is saved only when you click it.|Chọn ảnh rồi nhấn P. Chương trình tìm tên trong thư mục và ảnh chụp cùng thời gian. Nếu máy có AI, “Để AI xem ảnh” sẽ đoán từ hình. Chỉ lưu khi bạn bấm chọn.
+
+film video movie make music travel map photos to video lam phim video nhac anh thanh phim
+How do I make a film from my photos?|Làm sao làm phim từ ảnh?
+Choose the photos, then click “Films” in the menu. The places come with them. Choose a style and music, then “Make video”. Your photos are only read. “Back to my photos” brings you back, the film goes on in the background.|Chọn ảnh rồi bấm “Phim” trên menu. Địa điểm được đưa theo. Chọn kiểu phim và nhạc, rồi “Làm video”. Ảnh chỉ được đọc, không bị thay đổi. “Về lại ảnh của tôi” để quay lại, phim vẫn làm tiếp ở phía sau.
+
+simple offline no ai without internet switch don gian khong ai khong mang internet tat ai
+Can I use the program without AI and without the internet?|Có thể dùng chương trình không có AI và không có internet không?
+Yes. Settings (the gear) > Program > Simple and offline. Then there is no AI, no bird name and no internet. You can switch back there.|Được. Cài đặt (bánh răng) > Chương trình > Đơn giản, không cần mạng. Khi đó không có AI, không tên chim và không dùng internet. Bạn có thể bật lại ở đó.

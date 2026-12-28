@@ -1,25 +1,310 @@
 {
-"en":{"page":"Pure View with Ai: free program that names the birds in your photos","t":"Which bird is it?","lead":"Pure View with Ai is a free photo viewer that names the birds in your photos. It knows 11,172 kinds of birds, tells you how sure it is, and works on your own computer. An AI helper answers your questions.","win":"Download for Windows","heavy":"Which size do I need?","src":"Source code on GitHub","gp":"All details","alt":"Pure View with Ai with a large photo of a White-throated Kingfisher and more bird photos below",
-"s1":["Open a folder, read the names","The names come by themselves. A tick means sure. A question mark means perhaps, please look. When the program does not know, it says so. It uses the country and the month of the photo, because a bird that never comes to Vietnam is probably another one."],
-"s2":["You have the last word","Click Bird name in the main menu, or press Q to check the doubtful photos one after the other. You see the bird large, the three best names, and example photos for birds of Vietnam. Press 1, 2 or 3. The program learns a little from every name you give."],
-"s3":["Ask the AI helper","The AI button at the right edge opens and closes it. Ask how to use the program, which birds come to Da Nang in January, or if it will rain tomorrow. It reads the news and the bird calendar of the website Chim Về and gives you the links. One click gets the free AI for your computer (Ollama, about 4 to 8 GB). Without a good graphics card an answer takes one to two minutes. Your own key for Gemini, ChatGPT or Claude works too."],
-"h":"Good to know","k":[["How good is it?","In our test with 521 public photos from Vietnam, the first name was right for about 88 of 100 birds (light size). Of the names marked sure, about 2 of 100 were still wrong. No program is always right, so check rare birds."],["Your photos stay with you","Birds are named on your computer. The photo files are never changed; your names go into a small file beside the photo."],["Help it to get better","Only if you say yes: when you correct a name, a small cut-out of the bird, the wrong and the right name, the country and the month are sent to the maker. Never the whole photo, file names or GPS. You can delete it all with one click."],["Light, medium or heavy","The program tests your computer and suggests a size. Light and medium are in the download. Heavy is one more download of 636 MB, inside the program."],["The first start","Unpack the zip first. The program is not signed, so Windows may show a blue warning: More info, then Run anyway."],["Languages","English and Vietnamese by hand, 34 more translated by a computer. Newer parts of the program are still English there. Bird names in all of them."],["Windows only, for now","Windows 10 or 11, 64 bit, with 8 GB of memory. Mac and Linux come later."],["Free, and it stays free","The program may not be sold, because one of the bird models is only for uses that earn no money. The source code is open."]],
-"cr":"The birds on this page were photographed in Thailand by danielarah, don54, james_birdtourasia, svetlanarussia and terolinjama and given to the public domain (CC0) on iNaturalist.","priv":"What is sent, and what is not","by":"Made by Phùng Quang Hưng, wildlife photographer in Đà Nẵng, Vietnam."},
-"vn":{"page":"Pure View with Ai: phần mềm miễn phí nhận tên chim trong ảnh","t":"Đây là chim gì?","lead":"Pure View with Ai là phần mềm xem ảnh miễn phí, tự nhận tên chim trong ảnh của bạn. Nó biết 11.172 loài chim, nói rõ nó chắc đến đâu, và chạy ngay trên máy của bạn. Có trợ lý AI trả lời câu hỏi.","win":"Tải về cho Windows","heavy":"Nên chọn cỡ nào?","src":"Mã nguồn trên GitHub","gp":"Xem đầy đủ chi tiết","alt":"Pure View with Ai với ảnh lớn của một con sả đầu nâu và các ảnh chim khác bên dưới",
-"s1":["Mở thư mục là thấy tên","Tên chim tự hiện ra. Dấu tích là chắc chắn. Dấu hỏi là có lẽ, bạn hãy xem lại. Không biết thì chương trình nói là không biết. Nó dựa vào cả quốc gia và tháng chụp, vì loài không bao giờ đến Việt Nam thì chắc là loài khác."],
-"s2":["Bạn là người quyết định","Bấm Tên chim ở menu chính, hoặc bấm phím Q để xem lần lượt các ảnh chưa chắc. Bạn thấy con chim thật lớn, ba tên hợp nhất, và ảnh mẫu của các loài chim Việt Nam. Bấm 1, 2 hoặc 3. Chương trình học thêm một chút từ mỗi tên bạn đặt."],
-"s3":["Hỏi trợ lý AI","Nút AI ở mép phải để mở và đóng. Hãy hỏi cách dùng chương trình, tháng 1 ở Đà Nẵng có chim gì, hoặc mai có mưa không. Trợ lý đọc tin tức và lịch chim của trang web Chim Về rồi đưa bạn đường dẫn. Một cú bấm là tải AI miễn phí về máy (Ollama, khoảng 4 đến 8 GB). Máy không có card đồ họa tốt thì mỗi câu trả lời mất một đến hai phút. Bạn cũng có thể dùng khóa riêng của Gemini, ChatGPT hoặc Claude."],
-"h":"Nên biết","k":[["Chính xác đến đâu?","Khi thử với 521 ảnh công khai chụp ở Việt Nam, tên đầu tiên đúng khoảng 88 trên 100 con (cỡ nhẹ). Trong các tên ghi là chắc chắn, khoảng 2 trên 100 vẫn sai. Không chương trình nào luôn đúng, nên với loài hiếm hãy kiểm tra lại."],["Ảnh ở lại máy bạn","Việc nhận tên diễn ra trên máy của bạn. Tệp ảnh không bị thay đổi; tên bạn đặt được ghi vào một tệp nhỏ cạnh ảnh."],["Giúp chương trình giỏi hơn","Chỉ khi bạn đồng ý: lúc bạn sửa tên, một ảnh nhỏ cắt riêng con chim, tên sai, tên đúng, quốc gia và tháng được gửi cho người làm chương trình. Không bao giờ gửi cả tấm ảnh, tên tệp hay GPS. Một cú bấm là xóa hết."],["Nhẹ, vừa hay nặng","Chương trình thử máy rồi gợi ý một cỡ. Nhẹ và vừa có sẵn trong bản tải. Cỡ nặng tải thêm 636 MB, ngay trong chương trình."],["Lần mở đầu tiên","Hãy giải nén tệp zip trước. Chương trình chưa có chữ ký số nên Windows có thể hiện cảnh báo màu xanh: bấm More info, rồi Run anyway."],["Ngôn ngữ","Tiếng Anh và tiếng Việt do người viết chương trình soạn, 34 ngôn ngữ khác do máy dịch. Các phần mới ở đó còn là tiếng Anh. Tên chim có ở mọi ngôn ngữ."],["Hiện chỉ có cho Windows","Windows 10 hoặc 11, 64 bit, bộ nhớ 8 GB. Bản Mac và Linux sẽ có sau."],["Miễn phí, và luôn miễn phí","Chương trình không được bán, vì một mô hình nhận tên chim chỉ cho phép dùng khi không kiếm tiền. Mã nguồn mở."]],
-"cr":"Chim trên trang này do danielarah, don54, james_birdtourasia, svetlanarussia và terolinjama chụp ở Thái Lan và tặng cho cộng đồng (CC0) trên iNaturalist.","priv":"Gửi gì và không gửi gì","by":"Phùng Quang Hưng làm, nhiếp ảnh động vật hoang dã ở Đà Nẵng."},
-"es":{"page":"Pure View with Ai: programa gratuito que dice el nombre de las aves de tus fotos","t":"¿Qué ave es?","lead":"Pure View with Ai es un visor de fotos gratuito que dice el nombre de las aves de tus fotos. Conoce 11.172 especies, te dice si está seguro y funciona en tu propio ordenador. Un asistente de IA responde a tus preguntas.","win":"Descargar para Windows","heavy":"¿Qué tamaño necesito?","src":"Código en GitHub","gp":"Todos los detalles (en inglés)","alt":"Pure View with Ai con una foto grande de un alción de Esmirna",
-"s1":["Abre una carpeta y lee los nombres","Los nombres aparecen solos. Una marca significa seguro. Un signo de pregunta significa quizás, míralo. Si el programa no lo sabe, lo dice. Tiene en cuenta el país y el mes de la foto."],
-"s2":["Tú decides","Haz clic en Bird name en el menú principal, o pulsa Q para revisar las fotos dudosas una tras otra. Ves el ave en grande y los tres nombres más probables. Pulsa 1, 2 o 3. El programa aprende un poco de cada nombre que das."],
-"s3":["Pregunta al asistente de IA","El botón AI del borde derecho lo abre y lo cierra. Pregunta cómo usar el programa, qué aves hay en Da Nang en enero o si lloverá mañana. Lee las noticias y el calendario de aves de la web Chim Về y te da los enlaces. Un clic instala la IA gratuita en tu ordenador (Ollama, unos 4 a 8 GB). Sin una buena tarjeta gráfica, cada respuesta tarda uno o dos minutos. También puedes usar tu propia clave de Gemini, ChatGPT o Claude."],
-"h":"Conviene saber","k":[["¿Acierta mucho?","En nuestra prueba con 521 fotos públicas de Vietnam, el primer nombre era correcto en unas 88 de cada 100 aves (tamaño ligero). De los nombres marcados como seguros, unos 2 de cada 100 eran erróneos. Comprueba las aves raras."],["Tus fotos se quedan contigo","Las aves se identifican en tu ordenador. Los archivos de las fotos no se cambian nunca."],["Ayuda a mejorarlo","Solo si dices que sí: al corregir un nombre se envía un pequeño recorte del ave, el nombre erróneo y el correcto, el país y el mes. Nunca la foto entera, el nombre del archivo ni el GPS. Puedes borrarlo todo con un clic."],["Ligero, medio o pesado","El programa prueba tu ordenador y sugiere un tamaño. El pesado son 636 MB más, que se descargan desde el programa."],["El primer inicio","Descomprime primero el zip. El programa no está firmado: si Windows muestra un aviso azul, pulsa Más información y Ejecutar de todas formas."],["Idiomas","Inglés y vietnamita a mano; otros 34 traducidos por ordenador, con partes aún en inglés."],["Solo Windows, por ahora","Windows 10 u 11 de 64 bits con 8 GB de memoria. Mac y Linux, más adelante."],["Gratis para siempre","No se puede vender, porque uno de los modelos solo permite usos sin ánimo de lucro. El código es abierto."]],
-"cr":"Las aves de esta página fueron fotografiadas en Tailandia por danielarah, don54, james_birdtourasia, svetlanarussia y terolinjama y cedidas al dominio público (CC0) en iNaturalist.","priv":"Qué se envía y qué no (en inglés)","by":""},
-"zh":{"page":"Pure View with Ai：免费识别照片中鸟类的软件","t":"这是什么鸟？","lead":"Pure View with Ai 是一款免费的看图软件，能认出照片里的鸟。它认识 11,172 种鸟，会告诉你有多大把握，并且在你自己的电脑上运行。还有 AI 助手回答你的问题。","win":"下载 Windows 版","heavy":"该选哪种大小？","src":"GitHub 源代码","gp":"全部说明（英文）","alt":"Pure View with Ai 显示白胸翡翠的大图","s1":["打开文件夹就能看到鸟名","鸟名会自动出现。打勾表示确定，问号表示可能，请再看看。不知道时，它会直说。它还会参考拍摄的国家和月份。"],
-"s2":["最后由你决定","点击主菜单里的 Bird name，或按 Q 键逐张检查没把握的照片。你会看到放大的鸟和三个最可能的名字。按 1、2 或 3。你给出的每个名字都会让它多学一点。"],
-"s3":["问问 AI 助手","点右侧的 AI 按钮即可打开或关闭。可以问怎么用这个软件、一月在岘港能看到什么鸟、明天会不会下雨。它会读取 Chim Về 网站的新闻和鸟类日历，并给出链接。点一下就能在电脑上装好免费的 AI（Ollama，约 4 到 8 GB）。没有好的显卡时，每个回答需要一到两分钟。也可以使用你自己的 Gemini、ChatGPT 或 Claude 密钥。"],
-"h":"需要知道的","k":[["准确吗？","我们用 521 张越南的公开照片测试，第一个名字约 88% 正确（轻型）。标为确定的名字里，每 100 个仍约有 2 个是错的。稀有鸟类请再核对。"],["照片留在你这里","识别在你的电脑上完成，照片文件不会被改动。"],["帮它变得更好","只有你同意时才会发送：你改正鸟名时，会发送鸟的小裁剪图、错误和正确的名字、国家和月份。绝不发送整张照片、文件名或 GPS。一键即可全部删除。"],["轻、中、重三种","软件会测试你的电脑并给出建议。重型需在软件内另外下载 636 MB。"],["第一次启动","请先解压 zip。软件没有签名，如果 Windows 出现蓝色警告，请点“更多信息”，再点“仍要运行”。"],["语言","英语和越南语为人工编写，另外 34 种语言由电脑翻译，新的部分仍是英文。"],["目前只有 Windows 版","Windows 10 或 11，64 位，8 GB 内存。Mac 和 Linux 版以后推出。"],["永久免费","不得出售，因为其中一个识鸟模型只允许非商业使用。源代码公开。"]],
-"cr":"本页的鸟由 danielarah、don54、james_birdtourasia、svetlanarussia 和 terolinjama 在泰国拍摄，并在 iNaturalist 上以 CC0 贡献给公有领域。","priv":"会发送什么，不会发送什么（英文）","by":""}
+ "en": {
+  "page": "Pure View with Ai: free photo viewer with bird names, photo map and films",
+  "t": "Which bird is it?",
+  "lead": "Pure View with Ai is a free photo viewer for your own computer. It names the birds in your photos and says how sure it is. It shows your photos on a map and makes films from them. Take it with AI, or simple and offline.",
+  "win": "Download with AI",
+  "heavy": "Which size do I need?",
+  "src": "Source code on GitHub",
+  "gp": "All details",
+  "alt": "Pure View with Ai with a large photo of a White-throated Kingfisher and more bird photos below",
+  "s1": [
+   "Open a folder, read the names",
+   "The names come by themselves. A tick means sure. A question mark means perhaps, please look. When the program does not know, it says so. It uses the country and the month of the photo, because a bird that never comes to Vietnam is probably another one."
+  ],
+  "s2": [
+   "You have the last word",
+   "Click Bird name in the main menu, or press Q to check the doubtful photos one after the other. You see the bird large, the three best names, and example photos for birds of Vietnam. Press 1, 2 or 3. The program learns a little from every name you give."
+  ],
+  "s3": [
+   "Ask the AI helper",
+   "The AI button at the right edge opens and closes it. Ask how to use the program, which birds come to Da Nang in January, or if it will rain tomorrow. It reads the news and the bird calendar of the website Chim Về and gives you the links. One click gets the free AI for your computer (Ollama, about 4 to 8 GB). Without a good graphics card an answer takes one to two minutes. Your own key for Gemini, ChatGPT or Claude works too."
+  ],
+  "h": "Good to know",
+  "k": [
+   [
+    "With AI or without",
+    "The large download has the bird names and the AI helper. The simple one has everything else: viewer, map, city folders, films. It never goes to the internet. In the large one you can switch the AI off in the settings."
+   ],
+   [
+    "How good is it?",
+    "In our test with 521 public photos from Vietnam, the first name was right for about 88 of 100 birds (light size). Of the names marked sure, about 2 of 100 were still wrong. No program is always right, so check rare birds."
+   ],
+   [
+    "Which city is it?",
+    "The program looks at the name of the folder and at photos from about the same time. The AI on your computer can look at the picture too. That is only a guess, and it is saved only when you click it."
+   ],
+   [
+    "Your photos stay with you",
+    "Birds are named on your computer. The photo files are never changed; your names go into a small file beside the photo."
+   ],
+   [
+    "Help it to get better",
+    "Only if you say yes: when you correct a name, a small cut-out of the bird, the wrong and the right name, the country and the month are sent to the maker. Never the whole photo, file names or GPS. You can delete it all with one click."
+   ],
+   [
+    "Light, medium or heavy",
+    "The program tests your computer and suggests a size. Light and medium are in the download. Heavy is one more download of 636 MB, inside the program."
+   ],
+   [
+    "The first start",
+    "Unpack the zip first. The program is not signed, so Windows may show a blue warning: More info, then Run anyway."
+   ],
+   [
+    "Languages",
+    "English and Vietnamese by hand, 34 more translated by a computer. Newer parts of the program are still English there. Bird names in all of them."
+   ],
+   [
+    "Windows only, for now",
+    "Windows 10 or 11, 64 bit, with 8 GB of memory. Mac and Linux come later."
+   ],
+   [
+    "Free, and it stays free",
+    "The version with AI may not be sold, because one of the bird models is only for uses that earn no money. The source code is open."
+   ]
+  ],
+  "cr": "The birds on this page were photographed in Thailand by danielarah, don54, james_birdtourasia, svetlanarussia and terolinjama and given to the public domain (CC0) on iNaturalist.",
+  "priv": "What is sent, and what is not",
+  "by": "Made by Phùng Quang Hưng, wildlife photographer in Đà Nẵng, Vietnam.",
+  "simple": "Download the simple one, without AI",
+  "s4": [
+   "Your photos on a map",
+   "Photos with GPS are on the map by themselves. For the others, make a city folder and drag photos onto it. Nothing is copied: each photo only gets the name of the place, and similar photos of the same moment get it too. The map is inside the program and works without the internet. Hoàng Sa and Trường Sa are always on it."
+  ],
+  "s5": [
+   "Films with music",
+   "Choose photos and click Films. The whole program Memory Film Studio is inside: ten styles, twelve free pieces of music, a travel map with your places, up to 8K. You can go on looking at photos while the film is being made."
+  ]
+ },
+ "vn": {
+  "page": "Pure View with Ai: phần mềm xem ảnh miễn phí, nhận tên chim, bản đồ ảnh và làm phim",
+  "t": "Đây là chim gì?",
+  "lead": "Pure View with Ai là phần mềm xem ảnh miễn phí trên máy của bạn. Nó nhận tên chim trong ảnh và nói rõ chắc đến đâu. Nó hiện ảnh của bạn trên bản đồ và làm phim từ ảnh. Bạn chọn bản có AI, hoặc bản đơn giản không cần mạng.",
+  "win": "Tải bản có AI",
+  "heavy": "Nên chọn cỡ nào?",
+  "src": "Mã nguồn trên GitHub",
+  "gp": "Xem đầy đủ chi tiết",
+  "alt": "Pure View with Ai với ảnh lớn của một con sả đầu nâu và các ảnh chim khác bên dưới",
+  "s1": [
+   "Mở thư mục là thấy tên",
+   "Tên chim tự hiện ra. Dấu tích là chắc chắn. Dấu hỏi là có lẽ, bạn hãy xem lại. Không biết thì chương trình nói là không biết. Nó dựa vào cả quốc gia và tháng chụp, vì loài không bao giờ đến Việt Nam thì chắc là loài khác."
+  ],
+  "s2": [
+   "Bạn là người quyết định",
+   "Bấm Tên chim ở menu chính, hoặc bấm phím Q để xem lần lượt các ảnh chưa chắc. Bạn thấy con chim thật lớn, ba tên hợp nhất, và ảnh mẫu của các loài chim Việt Nam. Bấm 1, 2 hoặc 3. Chương trình học thêm một chút từ mỗi tên bạn đặt."
+  ],
+  "s3": [
+   "Hỏi trợ lý AI",
+   "Nút AI ở mép phải để mở và đóng. Hãy hỏi cách dùng chương trình, tháng 1 ở Đà Nẵng có chim gì, hoặc mai có mưa không. Trợ lý đọc tin tức và lịch chim của trang web Chim Về rồi đưa bạn đường dẫn. Một cú bấm là tải AI miễn phí về máy (Ollama, khoảng 4 đến 8 GB). Máy không có card đồ họa tốt thì mỗi câu trả lời mất một đến hai phút. Bạn cũng có thể dùng khóa riêng của Gemini, ChatGPT hoặc Claude."
+  ],
+  "h": "Nên biết",
+  "k": [
+   [
+    "Có AI hoặc không",
+    "Bản lớn có tên chim và trợ lý AI. Bản đơn giản có mọi thứ còn lại: xem ảnh, bản đồ, thư mục thành phố, làm phim. Nó không bao giờ vào internet. Ở bản lớn, bạn có thể tắt AI trong phần cài đặt."
+   ],
+   [
+    "Chính xác đến đâu?",
+    "Khi thử với 521 ảnh công khai chụp ở Việt Nam, tên đầu tiên đúng khoảng 88 trên 100 con (cỡ nhẹ). Trong các tên ghi là chắc chắn, khoảng 2 trên 100 vẫn sai. Không chương trình nào luôn đúng, nên với loài hiếm hãy kiểm tra lại."
+   ],
+   [
+    "Đây là thành phố nào?",
+    "Chương trình xem tên thư mục và các ảnh chụp gần giờ đó. AI trên máy bạn cũng có thể xem ảnh. Đó chỉ là phỏng đoán, và chỉ được lưu khi bạn bấm chọn."
+   ],
+   [
+    "Ảnh ở lại máy bạn",
+    "Việc nhận tên diễn ra trên máy của bạn. Tệp ảnh không bị thay đổi; tên bạn đặt được ghi vào một tệp nhỏ cạnh ảnh."
+   ],
+   [
+    "Giúp chương trình giỏi hơn",
+    "Chỉ khi bạn đồng ý: lúc bạn sửa tên, một ảnh nhỏ cắt riêng con chim, tên sai, tên đúng, quốc gia và tháng được gửi cho người làm chương trình. Không bao giờ gửi cả tấm ảnh, tên tệp hay GPS. Một cú bấm là xóa hết."
+   ],
+   [
+    "Nhẹ, vừa hay nặng",
+    "Chương trình thử máy rồi gợi ý một cỡ. Nhẹ và vừa có sẵn trong bản tải. Cỡ nặng tải thêm 636 MB, ngay trong chương trình."
+   ],
+   [
+    "Lần mở đầu tiên",
+    "Hãy giải nén tệp zip trước. Chương trình chưa có chữ ký số nên Windows có thể hiện cảnh báo màu xanh: bấm More info, rồi Run anyway."
+   ],
+   [
+    "Ngôn ngữ",
+    "Tiếng Anh và tiếng Việt do người viết chương trình soạn, 34 ngôn ngữ khác do máy dịch. Các phần mới ở đó còn là tiếng Anh. Tên chim có ở mọi ngôn ngữ."
+   ],
+   [
+    "Hiện chỉ có cho Windows",
+    "Windows 10 hoặc 11, 64 bit, bộ nhớ 8 GB. Bản Mac và Linux sẽ có sau."
+   ],
+   [
+    "Miễn phí, và luôn miễn phí",
+    "Bản có AI không được bán, vì một mô hình nhận tên chim chỉ cho phép dùng khi không kiếm tiền. Mã nguồn mở."
+   ]
+  ],
+  "cr": "Chim trên trang này do danielarah, don54, james_birdtourasia, svetlanarussia và terolinjama chụp ở Thái Lan và tặng cho cộng đồng (CC0) trên iNaturalist.",
+  "priv": "Gửi gì và không gửi gì",
+  "by": "Phùng Quang Hưng làm, nhiếp ảnh động vật hoang dã ở Đà Nẵng.",
+  "simple": "Tải bản đơn giản, không có AI",
+  "s4": [
+   "Ảnh của bạn trên bản đồ",
+   "Ảnh có GPS tự hiện trên bản đồ. Với ảnh khác, hãy tạo thư mục thành phố rồi kéo ảnh vào. Không có gì bị sao chép: mỗi ảnh chỉ được gắn tên địa điểm, và các ảnh giống, chụp cùng lúc cũng được gắn. Bản đồ nằm trong chương trình, không cần internet. Hoàng Sa và Trường Sa luôn có trên bản đồ."
+  ],
+  "s5": [
+   "Phim có nhạc",
+   "Chọn ảnh rồi bấm Phim. Cả chương trình Memory Film Studio nằm bên trong: mười kiểu phim, mười hai bản nhạc miễn phí, bản đồ hành trình với các địa điểm của bạn, đến 8K. Bạn vẫn xem ảnh tiếp trong lúc phim đang được làm."
+  ]
+ },
+ "es": {
+  "page": "Pure View with Ai: visor de fotos gratuito con nombres de aves, mapa y películas",
+  "t": "¿Qué ave es?",
+  "lead": "Pure View with Ai es un visor de fotos gratuito para tu ordenador. Dice el nombre de las aves de tus fotos y si está seguro. Muestra tus fotos en un mapa y hace películas con ellas. Elige con IA, o sencillo y sin internet.",
+  "win": "Descargar con IA",
+  "heavy": "¿Qué tamaño necesito?",
+  "src": "Código en GitHub",
+  "gp": "Todos los detalles (en inglés)",
+  "alt": "Pure View with Ai con una foto grande de un alción de Esmirna",
+  "s1": [
+   "Abre una carpeta y lee los nombres",
+   "Los nombres aparecen solos. Una marca significa seguro. Un signo de pregunta significa quizás, míralo. Si el programa no lo sabe, lo dice. Tiene en cuenta el país y el mes de la foto."
+  ],
+  "s2": [
+   "Tú decides",
+   "Haz clic en Bird name en el menú principal, o pulsa Q para revisar las fotos dudosas una tras otra. Ves el ave en grande y los tres nombres más probables. Pulsa 1, 2 o 3. El programa aprende un poco de cada nombre que das."
+  ],
+  "s3": [
+   "Pregunta al asistente de IA",
+   "El botón AI del borde derecho lo abre y lo cierra. Pregunta cómo usar el programa, qué aves hay en Da Nang en enero o si lloverá mañana. Lee las noticias y el calendario de aves de la web Chim Về y te da los enlaces. Un clic instala la IA gratuita en tu ordenador (Ollama, unos 4 a 8 GB). Sin una buena tarjeta gráfica, cada respuesta tarda uno o dos minutos. También puedes usar tu propia clave de Gemini, ChatGPT o Claude."
+  ],
+  "h": "Conviene saber",
+  "k": [
+   [
+    "Con IA o sin ella",
+    "La descarga grande tiene los nombres de aves y el asistente de IA. La sencilla tiene todo lo demás: visor, mapa, carpetas de ciudades y películas. Nunca usa internet. En la grande puedes apagar la IA en los ajustes."
+   ],
+   [
+    "¿Acierta mucho?",
+    "En nuestra prueba con 521 fotos públicas de Vietnam, el primer nombre era correcto en unas 88 de cada 100 aves (tamaño ligero). De los nombres marcados como seguros, unos 2 de cada 100 eran erróneos. Comprueba las aves raras."
+   ],
+   [
+    "¿Qué ciudad es?",
+    "El programa mira el nombre de la carpeta y las fotos de la misma hora. La IA de tu ordenador también puede mirar la foto. Es solo una suposición y se guarda solo cuando haces clic."
+   ],
+   [
+    "Tus fotos se quedan contigo",
+    "Las aves se identifican en tu ordenador. Los archivos de las fotos no se cambian nunca."
+   ],
+   [
+    "Ayuda a mejorarlo",
+    "Solo si dices que sí: al corregir un nombre se envía un pequeño recorte del ave, el nombre erróneo y el correcto, el país y el mes. Nunca la foto entera, el nombre del archivo ni el GPS. Puedes borrarlo todo con un clic."
+   ],
+   [
+    "Ligero, medio o pesado",
+    "El programa prueba tu ordenador y sugiere un tamaño. El pesado son 636 MB más, que se descargan desde el programa."
+   ],
+   [
+    "El primer inicio",
+    "Descomprime primero el zip. El programa no está firmado: si Windows muestra un aviso azul, pulsa Más información y Ejecutar de todas formas."
+   ],
+   [
+    "Idiomas",
+    "Inglés y vietnamita a mano; otros 34 traducidos por ordenador, con partes aún en inglés."
+   ],
+   [
+    "Solo Windows, por ahora",
+    "Windows 10 u 11 de 64 bits con 8 GB de memoria. Mac y Linux, más adelante."
+   ],
+   [
+    "Gratis para siempre",
+    "La versión con IA no se puede vender, porque uno de los modelos solo permite usos sin ánimo de lucro. El código es abierto."
+   ]
+  ],
+  "cr": "Las aves de esta página fueron fotografiadas en Tailandia por danielarah, don54, james_birdtourasia, svetlanarussia y terolinjama y cedidas al dominio público (CC0) en iNaturalist.",
+  "priv": "Qué se envía y qué no (en inglés)",
+  "by": "",
+  "simple": "Descargar la versión sencilla, sin IA",
+  "s4": [
+   "Tus fotos en un mapa",
+   "Las fotos con GPS aparecen solas en el mapa. Para las demás, crea una carpeta de ciudad y arrastra fotos a ella. No se copia nada: cada foto solo recibe el nombre del lugar, y las fotos parecidas del mismo momento también. El mapa está dentro del programa y funciona sin internet."
+  ],
+  "s5": [
+   "Películas con música",
+   "Elige fotos y haz clic en Films. Dentro está todo el programa Memory Film Studio: diez estilos, doce piezas de música gratuitas, un mapa de viaje con tus lugares, hasta 8K. Puedes seguir viendo fotos mientras se hace la película."
+  ]
+ },
+ "zh": {
+  "page": "Pure View with Ai：免费看图软件，识别鸟名、照片地图、制作影片",
+  "t": "这是什么鸟？",
+  "lead": "Pure View with Ai 是一款在你自己电脑上运行的免费看图软件。它能认出照片里的鸟，并告诉你有多大把握；能把照片放到地图上，还能用照片制作影片。可选带 AI 的版本，或简单的离线版本。",
+  "win": "下载带 AI 的版本",
+  "heavy": "该选哪种大小？",
+  "src": "GitHub 源代码",
+  "gp": "全部说明（英文）",
+  "alt": "Pure View with Ai 显示白胸翡翠的大图",
+  "s1": [
+   "打开文件夹就能看到鸟名",
+   "鸟名会自动出现。打勾表示确定，问号表示可能，请再看看。不知道时，它会直说。它还会参考拍摄的国家和月份。"
+  ],
+  "s2": [
+   "最后由你决定",
+   "点击主菜单里的 Bird name，或按 Q 键逐张检查没把握的照片。你会看到放大的鸟和三个最可能的名字。按 1、2 或 3。你给出的每个名字都会让它多学一点。"
+  ],
+  "s3": [
+   "问问 AI 助手",
+   "点右侧的 AI 按钮即可打开或关闭。可以问怎么用这个软件、一月在岘港能看到什么鸟、明天会不会下雨。它会读取 Chim Về 网站的新闻和鸟类日历，并给出链接。点一下就能在电脑上装好免费的 AI（Ollama，约 4 到 8 GB）。没有好的显卡时，每个回答需要一到两分钟。也可以使用你自己的 Gemini、ChatGPT 或 Claude 密钥。"
+  ],
+  "h": "需要知道的",
+  "k": [
+   [
+    "带 AI 或不带 AI",
+    "大的下载包含鸟名识别和 AI 助手。简单版本包含其余所有功能：看图、地图、城市文件夹、影片，并且从不上网。在大的版本里，也可以在设置中关闭 AI。"
+   ],
+   [
+    "准确吗？",
+    "我们用 521 张越南的公开照片测试，第一个名字约 88% 正确（轻型）。标为确定的名字里，每 100 个仍约有 2 个是错的。稀有鸟类请再核对。"
+   ],
+   [
+    "这是哪座城市？",
+    "软件会查看文件夹名称和相近时间拍摄的照片。你电脑上的 AI 也可以看图判断。这只是猜测，只有你点击后才会保存。"
+   ],
+   [
+    "照片留在你这里",
+    "识别在你的电脑上完成，照片文件不会被改动。"
+   ],
+   [
+    "帮它变得更好",
+    "只有你同意时才会发送：你改正鸟名时，会发送鸟的小裁剪图、错误和正确的名字、国家和月份。绝不发送整张照片、文件名或 GPS。一键即可全部删除。"
+   ],
+   [
+    "轻、中、重三种",
+    "软件会测试你的电脑并给出建议。重型需在软件内另外下载 636 MB。"
+   ],
+   [
+    "第一次启动",
+    "请先解压 zip。软件没有签名，如果 Windows 出现蓝色警告，请点“更多信息”，再点“仍要运行”。"
+   ],
+   [
+    "语言",
+    "英语和越南语为人工编写，另外 34 种语言由电脑翻译，新的部分仍是英文。"
+   ],
+   [
+    "目前只有 Windows 版",
+    "Windows 10 或 11，64 位，8 GB 内存。Mac 和 Linux 版以后推出。"
+   ],
+   [
+    "永久免费",
+    "带 AI 的版本不得出售，因为其中一个识鸟模型只允许非商业使用。源代码公开。"
+   ]
+  ],
+  "cr": "本页的鸟由 danielarah、don54、james_birdtourasia、svetlanarussia 和 terolinjama 在泰国拍摄，并在 iNaturalist 上以 CC0 贡献给公有领域。",
+  "priv": "会发送什么，不会发送什么（英文）",
+  "by": "",
+  "simple": "下载不带 AI 的简单版本",
+  "s4": [
+   "地图上的照片",
+   "带 GPS 的照片会自动出现在地图上。其他照片可以拖到你建立的城市文件夹里。照片不会被复制，只会加上地点名称，同一时刻的相似照片也会一起加上。地图就在软件里，不需要上网。"
+  ],
+  "s5": [
+   "带音乐的影片",
+   "选好照片，点击 Films。整个 Memory Film Studio 都在里面：十种风格、十二首免费音乐、带有你的地点的旅行地图，最高 8K。制作影片时，你可以继续看照片。"
+  ]
+ }
 }

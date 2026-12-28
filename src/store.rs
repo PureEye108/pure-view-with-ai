@@ -11,6 +11,10 @@ pub fn data_dir() -> PathBuf {
     let d = if cfg!(windows) { h("LOCALAPPDATA").map(|d| d.join("Pure View with Ai")) } else if cfg!(target_os = "macos") { h("HOME").map(|d| d.join("Library/Application Support/Pure View with Ai")) } else { h("XDG_DATA_HOME").or_else(|| h("HOME").map(|d| d.join(".local/share"))).map(|d| d.join("pure-view-with-ai")) };
     d.unwrap_or_else(std::env::temp_dir)
 }
+static SIMPLE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// The user wants only the simple viewer: no AI, no bird names, no internet.
+pub fn simple() -> bool { SIMPLE.load(std::sync::atomic::Ordering::Relaxed) }
+pub fn set_simple(on: bool) { SIMPLE.store(on, std::sync::atomic::Ordering::Relaxed); }
 pub fn log(t: &str) {
     use std::io::Write;
     let f = data_dir().join("log.txt");
@@ -34,7 +38,7 @@ impl Store {
             c.busy_timeout(std::time::Duration::from_secs(4))?;
             c.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=OFF;
                 CREATE TABLE IF NOT EXISTS thumb(k TEXT PRIMARY KEY, j BLOB, used INTEGER);
-                DROP TABLE IF EXISTS info; DROP TABLE IF EXISTS bird1; CREATE TABLE IF NOT EXISTS info2(k TEXT PRIMARY KEY, j TEXT);
+                DROP TABLE IF EXISTS info; DROP TABLE IF EXISTS info2; DROP TABLE IF EXISTS bird1; CREATE TABLE IF NOT EXISTS info3(k TEXT PRIMARY KEY, j TEXT);
                 CREATE TABLE IF NOT EXISTS sharp1(k TEXT PRIMARY KEY, j TEXT);
                 CREATE TABLE IF NOT EXISTS tag(p TEXT PRIMARY KEY);
                 CREATE TABLE IF NOT EXISTS own(d TEXT PRIMARY KEY, j TEXT);
@@ -47,7 +51,8 @@ impl Store {
             c.busy_timeout(std::time::Duration::from_secs(4))?;
             c.execute_batch("PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS bird(p TEXT PRIMARY KEY, id INTEGER);
                 CREATE TABLE IF NOT EXISTS face(p TEXT, n INTEGER, name TEXT, v BLOB, PRIMARY KEY(p, n)); CREATE INDEX IF NOT EXISTS face_name ON face(name);
-                CREATE TABLE IF NOT EXISTS learn(p TEXT PRIMARY KEY, id INTEGER, v BLOB, at INTEGER); CREATE TABLE IF NOT EXISTS found(p TEXT PRIMARY KEY, id INTEGER, mine INTEGER, taken INTEGER, lat REAL, lon REAL);")?;
+                CREATE TABLE IF NOT EXISTS learn(p TEXT PRIMARY KEY, id INTEGER, v BLOB, at INTEGER); CREATE TABLE IF NOT EXISTS found(p TEXT PRIMARY KEY, id INTEGER, mine INTEGER, taken INTEGER, lat REAL, lon REAL);
+                CREATE TABLE IF NOT EXISTS place(p TEXT PRIMARY KEY, city TEXT, land TEXT, lat REAL, lon REAL, hand INTEGER, taken INTEGER); CREATE TABLE IF NOT EXISTS city(name TEXT, land TEXT, lat REAL, lon REAL, PRIMARY KEY(name, land));")?;
             Ok(c)
         };
         // a damaged store is simply made new
@@ -58,8 +63,8 @@ impl Store {
     fn db(&self) -> std::sync::MutexGuard<'_, Connection> { self.db.lock().unwrap_or_else(|e| e.into_inner()) }
     pub fn thumb(&self, k: &str) -> Option<Vec<u8>> { self.db().prepare_cached("SELECT j FROM thumb WHERE k=?").ok()?.query_row([k], |r| r.get(0)).optional().ok()? }
     pub fn put_thumb(&self, k: &str, j: &[u8]) { let _ = self.db().execute("INSERT OR REPLACE INTO thumb VALUES(?,?,strftime('%s','now'))", params![k, j]); }
-    pub fn info(&self, k: &str) -> Option<Info> { let t: String = self.db().prepare_cached("SELECT j FROM info2 WHERE k=?").ok()?.query_row([k], |r| r.get(0)).optional().ok()??; serde_json::from_str(&t).ok() }
-    pub fn put_info(&self, k: &str, i: &Info) { let _ = self.db().execute("INSERT OR REPLACE INTO info2 VALUES(?,?)", params![k, serde_json::to_string(i).unwrap_or_default()]); }
+    pub fn info(&self, k: &str) -> Option<Info> { let t: String = self.db().prepare_cached("SELECT j FROM info3 WHERE k=?").ok()?.query_row([k], |r| r.get(0)).optional().ok()??; serde_json::from_str(&t).ok() }
+    pub fn put_info(&self, k: &str, i: &Info) { let _ = self.db().execute("INSERT OR REPLACE INTO info3 VALUES(?,?)", params![k, serde_json::to_string(i).unwrap_or_default()]); }
     /// Result of the focus check, made once for every file.
     pub fn sharp(&self, k: &str) -> Option<crate::focus::Short> { let t: String = self.db().prepare_cached("SELECT j FROM sharp1 WHERE k=?").ok()?.query_row([k], |r| r.get(0)).optional().ok()??; serde_json::from_str(&t).ok() }
     pub fn put_sharp(&self, k: &str, s: &crate::focus::Short) { let _ = self.db().execute("INSERT OR REPLACE INTO sharp1 VALUES(?,?)", params![k, serde_json::to_string(s).unwrap_or_default()]); }
@@ -89,15 +94,21 @@ impl Store {
     pub fn set_faces(&self, l: &[(PathBuf, usize, Option<String>, Vec<i8>)]) { let mut c = self.my(); let Ok(t) = c.transaction() else { return }; for (p, n, name, v) in l { let p = p.to_string_lossy(); let _ = match name { Some(x) => t.execute("INSERT OR REPLACE INTO face VALUES(?,?,?,?)", params![p, *n as i64, x, v.iter().map(|b| *b as u8).collect::<Vec<u8>>()]), None => t.execute("DELETE FROM face WHERE p=? AND n=?", params![p, *n as i64]) }; } let _ = t.commit(); }
     pub fn rename_person(&self, old: &str, new: &str) { let _ = self.my().execute("UPDATE face SET name=? WHERE name=?", [new, old]); }
     pub fn forget_people(&self) { let _ = self.my().execute_batch("DELETE FROM face; VACUUM;"); let _ = self.db().execute_batch("DELETE FROM face1; DELETE FROM facepic;"); }
+    /// Where every photo was taken that the program has seen.
+    pub fn places(&self) -> Vec<(PathBuf, crate::place::Spot)> { let c = self.my(); let Ok(mut s) = c.prepare("SELECT p, city, land, lat, lon, hand, taken FROM place") else { return vec![] }; let v = s.query_map([], |r| Ok((PathBuf::from(r.get::<_, String>(0)?), crate::place::Spot { city: r.get(1)?, land: r.get(2)?, at: r.get::<_, Option<f64>>(3)?.zip(r.get::<_, Option<f64>>(4)?), hand: r.get(5)?, taken: r.get(6)? }))).map(|r| r.flatten().collect()).unwrap_or_default(); v }
+    pub fn put_places(&self, l: &[(PathBuf, Option<crate::place::Spot>)]) { let mut c = self.my(); let Ok(t) = c.transaction() else { return }; for (p, s) in l { let p = p.to_string_lossy(); let _ = match s { None => t.execute("DELETE FROM place WHERE p=?", [p]), Some(s) => t.execute("INSERT OR REPLACE INTO place VALUES(?,?,?,?,?,?,?)", params![p, s.city, s.land, s.at.map(|a| a.0), s.at.map(|a| a.1), s.hand, s.taken]) }; } let _ = t.commit(); }
+    /// City folders that the user has made himself.
+    pub fn cities(&self) -> Vec<crate::place::Town> { let c = self.my(); let Ok(mut s) = c.prepare("SELECT name, land, lat, lon FROM city") else { return vec![] }; let v = s.query_map([], |r| Ok(crate::place::Town { name: r.get(0)?, other: String::new(), land: r.get(1)?, at: r.get::<_, Option<f64>>(2)?.zip(r.get::<_, Option<f64>>(3)?) })).map(|r| r.flatten().collect()).unwrap_or_default(); v }
+    pub fn put_city(&self, t: &crate::place::Town, keep: bool) { let _ = if keep { self.my().execute("INSERT OR REPLACE INTO city VALUES(?,?,?,?)", params![t.name, t.land, t.at.map(|a| a.0), t.at.map(|a| a.1)]) } else { self.my().execute("DELETE FROM city WHERE name=? AND land=?", params![t.name, t.land]) }; }
     /// Files that got another name or place.
-    pub fn file_moved(&self, a: &Path, b: &Path) { let c = self.my(); for t in ["bird", "face", "learn", "found"] { let _ = c.execute(&format!("UPDATE OR REPLACE {t} SET p=? WHERE p=?"), [b.to_string_lossy(), a.to_string_lossy()]); } }
+    pub fn file_moved(&self, a: &Path, b: &Path) { let c = self.my(); for t in ["bird", "face", "learn", "found", "place"] { let _ = c.execute(&format!("UPDATE OR REPLACE {t} SET p=? WHERE p=?"), [b.to_string_lossy(), a.to_string_lossy()]); } }
     pub fn tags(&self) -> HashSet<PathBuf> { let c = self.db(); let Ok(mut s) = c.prepare("SELECT p FROM tag") else { return Default::default() }; let v = s.query_map([], |r| r.get::<_, String>(0)).map(|r| r.flatten().map(PathBuf::from).collect()).unwrap_or_default(); v }
     pub fn set_tag(&self, p: &Path, on: bool) { let _ = self.db().execute(if on { "INSERT OR IGNORE INTO tag VALUES(?)" } else { "DELETE FROM tag WHERE p=?" }, [p.to_string_lossy()]); }
     /// The user's own order of the files in a folder.
     pub fn own(&self, d: &Path) -> Option<Vec<String>> { let t: String = self.db().query_row("SELECT j FROM own WHERE d=?", [d.to_string_lossy()], |r| r.get(0)).optional().ok()??; serde_json::from_str(&t).ok() }
     pub fn put_own(&self, d: &Path, v: Option<&[String]>) { let _ = match v { Some(v) => self.db().execute("INSERT OR REPLACE INTO own VALUES(?,?)", params![d.to_string_lossy(), serde_json::to_string(v).unwrap_or_default()]), None => self.db().execute("DELETE FROM own WHERE d=?", [d.to_string_lossy()]) }; }
     pub fn size(&self) -> u64 { ["cache-1.db", "cache-1.db-wal"].iter().filter_map(|f| std::fs::metadata(data_dir().join(f)).ok()).map(|m| m.len()).sum() }
-    pub fn clear(&self) { let _ = self.db().execute_batch("DELETE FROM thumb; DELETE FROM info2; DELETE FROM sharp1; DELETE FROM kind1; DELETE FROM face1; DELETE FROM facepic; VACUUM; PRAGMA wal_checkpoint(TRUNCATE);"); }
+    pub fn clear(&self) { let _ = self.db().execute_batch("DELETE FROM thumb; DELETE FROM info3; DELETE FROM sharp1; DELETE FROM kind1; DELETE FROM face1; DELETE FROM facepic; VACUUM; PRAGMA wal_checkpoint(TRUNCATE);"); }
     /// Keeps the store below about 1 GB by dropping the oldest thumbnails.
     pub fn trim(&self) { if self.size() > 1_000_000_000 { let _ = self.db().execute_batch("DELETE FROM thumb WHERE rowid IN (SELECT rowid FROM thumb ORDER BY used LIMIT (SELECT count(*)/3 FROM thumb)); VACUUM;"); } }
 }

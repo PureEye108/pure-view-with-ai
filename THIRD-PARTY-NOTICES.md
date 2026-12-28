@@ -20,7 +20,18 @@ The source code of Pure View with Ai is under the MIT licence. It was written ne
 | [Phosphor Icons](https://phosphoricons.com) | icons | MIT |
 | [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro) | font | SIL OFL 1.1 |
 
-## Bird models and data (separate files in `models/`, each with its own licence)
+## Map and films (in both downloads)
+
+| Part | What for | Licence |
+|---|---|---|
+| [Memory Film Studio](https://github.com/PureEye108/memory-film-studio) 2.1.0 (in `src/film`, `assets/film`) | films, map, list of places | MIT, same maker |
+| [FFmpeg](https://ffmpeg.org) (`film/tools`, a separate program, unchanged "gpl" build of [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds)) | reading and writing video | GPL v3, `licenses/FFmpeg-GPLv3.txt`; source: [FFmpeg](https://github.com/FFmpeg/FFmpeg). You may put another build in its place |
+| Music (`film/music`) | films | CC0 |
+| [Natural Earth](https://www.naturalearthdata.com), [world-atlas](https://github.com/topojson/world-atlas) | countries, lakes, rivers, provinces | public domain; ISC, Michael Bostock |
+| [GeoNames](https://www.geonames.org) | names and positions of places (shortened, some Vietnamese names corrected and added) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Dancing Script](https://github.com/googlefonts/DancingScript), [Playfair Display](https://github.com/clauseggers/Playfair) | fonts in films | SIL OFL 1.1 |
+
+## Bird models and data (only in the download with AI; separate files in `models/`, each with its own licence)
 
 | File | What | Licence |
 |---|---|---|

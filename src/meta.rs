@@ -152,6 +152,8 @@ pub struct Info {
     pub label: u8,
     /// keywords written by the user, like "heron"
     #[serde(default)] pub words: Vec<String>,
+    /// the place that somebody has written: name, country (VN) and, when it was put on the map by hand, the point
+    #[serde(default)] pub city: String, #[serde(default)] pub land: String, #[serde(default)] pub spot: Option<(f64, f64)>,
 }
 pub const LABELS: [&str; 6] = ["", "Red", "Yellow", "Green", "Blue", "Purple"];
 
@@ -190,6 +192,10 @@ fn xmp_set(x: &str, key: &str, v: Option<&str>) -> String {
         x = "<?xpacket begin=\"\u{feff}\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>\n<x:xmpmeta xmlns:x=\"adobe:ns:meta/\">\n <rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">\n  <rdf:Description rdf:about=\"\">\n  </rdf:Description>\n </rdf:RDF>\n</x:xmpmeta>\n<?xpacket end=\"w\"?>".into();
     }
     let a = x.find("<rdf:Description").unwrap() + "<rdf:Description".len();
+    if let Some((p, uri)) = [("photoshop:", "http://ns.adobe.com/photoshop/1.0/"), ("Iptc4xmpCore:", "http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/"), ("exif:", "http://ns.adobe.com/exif/1.0/")].into_iter().find(|n| key.starts_with(n.0)) {
+        let n = format!("xmlns:{}=", p.trim_end_matches(':')); let has = x[..a].contains(&n) || x[a..].split('>').next().is_some_and(|t| t.contains(&n));
+        x.insert_str(a, &format!("{} {key}=\"{v}\"", if has { String::new() } else { format!(" {n}\"{uri}\"") })); return x;
+    }
     let ns = if x.contains("xmlns:xmp=") && x[a..].split('>').next().is_some_and(|t| t.contains("xmlns:xmp=")) || x[..a].contains("xmlns:xmp=") { "" } else { " xmlns:xmp=\"http://ns.adobe.com/xap/1.0/\"" };
     x.insert_str(a, &format!("{ns} {key}=\"{v}\""));
     x
@@ -220,6 +226,19 @@ fn set_words(x: &str, v: &[String]) -> String {
     if !x[..end].contains("xmlns:dc=") { x.insert_str(a + "<rdf:Description".len(), " xmlns:dc=\"http://purl.org/dc/elements/1.1/\""); }
     x
 }
+/// 16.0678 becomes "16,4.068000N": the way places are written in these files.
+fn xmp_angle(v: f64, plus: char, minus: char) -> String { let a = v.abs(); let d = a.floor(); format!("{d:.0},{:.6}{}", (a - d) * 60.0, if v < 0.0 { minus } else { plus }) }
+fn read_angle(s: &str) -> Option<f64> { let s = s.trim(); let c = s.chars().last()?; let p: Vec<f64> = s[..s.len() - c.len_utf8()].split(',').map(|x| x.trim().parse().ok()).collect::<Option<_>>()?; let v = p.first()? + p.get(1).unwrap_or(&0.0) / 60.0 + p.get(2).unwrap_or(&0.0) / 3600.0; match c { 'N' | 'E' => Some(v), 'S' | 'W' => Some(-v), _ => None } }
+/// Takes over the place that is written in an XMP text. An empty name counts too: it was taken away.
+fn place_into(i: &mut Info, x: &str) {
+    if let Some(c) = xmp_get(x, "photoshop:City") { i.city = plain(&c); i.land = xmp_get(x, "Iptc4xmpCore:CountryCode").map(|c| plain(&c)).unwrap_or_default(); }
+    if let (Some(a), Some(b)) = (xmp_get(x, "exif:GPSLatitude").and_then(|s| read_angle(&s)), xmp_get(x, "exif:GPSLongitude").and_then(|s| read_angle(&s))) { if a.abs() <= 90.0 && b.abs() <= 180.0 { i.spot = Some((a, b)); } }
+}
+fn set_place(x: &str, city: &str, land: &str, country: &str, spot: Option<(f64, f64)>) -> String {
+    let q = |s: &str| escaped(s).replace('"', "&quot;"); let v = |s: &str| (!s.is_empty()).then(|| q(s));
+    let x = xmp_set(x, "exif:GPSLatitude", spot.map(|p| xmp_angle(p.0, 'N', 'S')).as_deref()); let x = xmp_set(&x, "exif:GPSLongitude", spot.map(|p| xmp_angle(p.1, 'E', 'W')).as_deref());
+    let x = xmp_set(&x, "Iptc4xmpCore:CountryCode", v(land).as_deref()); let x = xmp_set(&x, "photoshop:Country", v(country).as_deref()); xmp_set(&x, "photoshop:City", v(city).as_deref())
+}
 /// Reads the information of one file. Only small parts of the file are read, so this is quick.
 pub fn read(p: &Path) -> Info {
     let mut i = Info::default();
@@ -244,11 +263,11 @@ pub fn read(p: &Path) -> Info {
                 if let Ok(e) = exif::Reader::new().continue_on_error(true).read_from_container(&mut std::io::Cursor::new(&d[..])).or_else(|e| e.distill_partial_result(|_| {})) { exif_fields(&mut i, &e); }
                 if let Some(a) = find(&d[..d.len().min(4_000_000)], b"<x:xmpmeta") { if let Some(b) = find(&d[a..d.len().min(a + 1_000_000)], b"</x:xmpmeta>") { x = Some(String::from_utf8_lossy(&d[a..a + b]).into_owned()); } }
             }
-            if let Some(x) = x { i.words = words(&x).unwrap_or_default(); let (r, l) = stars(&x); i.rating = r.unwrap_or(i.rating); i.label = l.unwrap_or(0); }
+            if let Some(x) = x { i.words = words(&x).unwrap_or_default(); place_into(&mut i, &x); let (r, l) = stars(&x); i.rating = r.unwrap_or(i.rating); i.label = l.unwrap_or(0); }
         }));
     }
     if !decode::is_jpeg(p) || sidecars(p)[1].exists() {
-        for s in sidecars(p) { if decode::is_jpeg(p) && s == sidecars(p)[0] { continue; } if let Ok(x) = std::fs::read_to_string(&s) { let (r, l) = stars(&x); if let Some(r) = r { i.rating = r; } if let Some(l) = l { i.label = l; } if let Some(w) = words(&x) { i.words = w; } } }
+        for s in sidecars(p) { if decode::is_jpeg(p) && s == sidecars(p)[0] { continue; } if let Ok(x) = std::fs::read_to_string(&s) { let (r, l) = stars(&x); if let Some(r) = r { i.rating = r; } if let Some(l) = l { i.label = l; } if let Some(w) = words(&x) { i.words = w; } place_into(&mut i, &x); } }
     }
     i
 }
@@ -316,6 +335,8 @@ fn set_stars(x: &str, rating: i8, label: u8) -> String { let x = xmp_set(x, "xmp
 pub fn write_rating(p: &Path, rating: i8, label: u8, jpeg_inside: bool) -> Result<(), String> { change_xmp(p, jpeg_inside, |x| set_stars(x, rating, label)) }
 /// Saves the keywords in the same place.
 pub fn write_words(p: &Path, v: &[String], jpeg_inside: bool) -> Result<(), String> { change_xmp(p, jpeg_inside, |x| set_words(x, v)) }
+/// Saves the name of the place (nothing: takes it away) in the same place. `spot` only for a point the user has chosen on the map.
+pub fn write_place(p: &Path, city: &str, land: &str, country: &str, spot: Option<(f64, f64)>, jpeg_inside: bool) -> Result<(), String> { change_xmp(p, jpeg_inside, |x| set_place(x, city, land, country, spot)) }
 fn change_xmp(p: &Path, jpeg_inside: bool, set: impl Fn(&str) -> String) -> Result<(), String> {
     // one after the other: two quick changes of the same file must not overwrite each other
     static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(()); let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
@@ -331,7 +352,14 @@ fn change_xmp(p: &Path, jpeg_inside: bool, set: impl Fn(&str) -> String) -> Resu
     let [a, b] = sidecars(p);
     let f = if decode::is_raw(p) { if b.exists() && !a.exists() { b } else { a } } else { b };
     let old = std::fs::read_to_string(&f).unwrap_or_default();
-    replace_file(&f, set(&old).as_bytes(), false)
+    let new = set(&old); if says_nothing(&new) { return if f.exists() { std::fs::remove_file(&f).map_err(|e| e.to_string()) } else { Ok(()) }; }
+    replace_file(&f, new.as_bytes(), false)
+}
+/// A small file beside a picture in which nothing is left is not needed any more.
+fn says_nothing(x: &str) -> bool {
+    let Some(a) = x.find("<rdf:Description") else { return x.trim().is_empty() }; if x.matches("<rdf:Description").count() > 1 { return false; } let r = &x[a + 16..]; let Some(n) = r.find('>') else { return false };
+    let head = r[..n].trim_end_matches('/'); let inside = if r[..n].ends_with('/') { "" } else { let Some(e) = r.find("</rdf:Description>") else { return false }; &r[n + 1..e] };
+    inside.trim().is_empty() && head.split('"').step_by(2).all(|k| { let k = k.trim(); k.is_empty() || k.starts_with("xmlns:") || k == "rdf:about=" })
 }
 
 pub fn shutter_text(s: f32) -> String { if s <= 0.0 { String::new() } else if s < 0.3 { format!("1/{:.0} s", 1.0 / s) } else { format!("{} s", (s * 10.0).round() / 10.0) } }
@@ -366,6 +394,19 @@ mod tests {
         e.extend([0x32, 1, 2, 0, 20, 0, 0, 0, 60, 0, 0, 0, 0x69, 0x87, 4, 0, 1, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 0]); assert_eq!(e.len(), 38);
         e.extend([1, 0, 3, 0x90, 2, 0, 20, 0, 0, 0, 80, 0, 0, 0, 0, 0, 0, 0]); e.resize(60, 0); for _ in 0..2 { e.extend(d.bytes()); e.push(0); }
         assert_eq!(shift_dates(&mut e, 3600), 2); assert_eq!(&e[60..79], b"2027:01:01 00:30:00"); assert_eq!(&e[80..99], b"2027:01:01 00:30:00");
+    }
+    #[test]
+    fn places_are_written_and_taken_away() {
+        let old = "<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"><rdf:RDF xmlns:rdf=\"r\"><rdf:Description rdf:about=\"\" xmlns:xmp=\"http://ns.adobe.com/xap/1.0/\" xmp:Rating=\"4\"/></rdf:RDF></x:xmpmeta>";
+        for start in ["", old] {
+            let x = set_place(start, "L\"A & B", "VN", "Vietnam", Some((-16.0678, 108.2208))); let mut i = Info::default(); place_into(&mut i, &x);
+            assert_eq!((i.city.as_str(), i.land.as_str()), ("L\"A & B", "VN")); let p = i.spot.unwrap(); assert!((p.0 + 16.0678).abs() < 1e-6 && (p.1 - 108.2208).abs() < 1e-6);
+            let y = set_place(&x, "Đà Nẵng", "VN", "Vietnam", None); let mut i = Info::default(); place_into(&mut i, &y); assert_eq!((i.city.as_str(), i.spot), ("Đà Nẵng", None)); assert_eq!(y.matches("xmlns:photoshop").count(), 1);
+            let z = set_place(&y, "", "", "", None); let mut i = Info::default(); place_into(&mut i, &z); assert!(i.city.is_empty() && !z.contains("photoshop:City"));
+            assert_eq!(says_nothing(&z), start.is_empty()); assert!(!says_nothing(&y) && !says_nothing("<x><rdf:Description rdf:about=\"\"><dc:subject/></rdf:Description></x>"));
+            if !start.is_empty() { assert_eq!(stars(&z).0, Some(4)); assert_eq!(stars(&x).0, Some(4)); }
+        }
+        assert_eq!(read_angle("16,4,30N"), Some(16.0 + 4.0 / 60.0 + 30.0 / 3600.0)); assert_eq!(read_angle("x"), None);
     }
     #[test]
     fn xmp_keeps_the_rest() {

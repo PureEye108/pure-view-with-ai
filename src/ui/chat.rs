@@ -22,6 +22,8 @@ fn how_sure(v: Verdict) -> &'static str { match v { Verdict::Sure => "sure", Ver
 fn both(b: &know::Birds, id: u32) -> String { let n = b.name(id); if !n.own.is_empty() { return format!("{} ({}: {}; Latin: {})", n.en, lang::english_name(), n.own, n.sci); } format!("{} ({}{}; Latin: {})", n.en, if n.vi.is_empty() { "no Vietnamese name" } else { &n.vi }, if n.auto { ", translated automatically, can be wrong" } else { "" }, n.sci) }
 fn day(x: i64) -> String { let d = meta::date_parts(x); format!("{:04}-{:02}-{:02}", d[0], d[1], d[2]) }
 
+impl Chat { /// Closes the helper and stops what it is doing.
+    pub fn hush(&mut self) { self.open = false; self.stop.store(true, SeqCst); self.turn += 1; self.busy = false; } }
 impl App {
     pub fn toggle_chat(&mut self) { self.chat.open = !self.chat.open; if self.chat.open { self.get_news(false); self.chat.focus = true; self.chat.down = true; self.look_ai(false); } }
     fn look_ai(&mut self, again: bool) {
@@ -36,7 +38,7 @@ impl App {
     fn news_seen(&mut self) { self.chat.fresh.clear(); if let Some(Ok(p)) = &self.chat.paper { for n in &p.news { if !self.cfg.ai.read.contains(&n.url) { self.cfg.ai.read.push(n.url.clone()); } } let k = self.cfg.ai.read.len().saturating_sub(150); self.cfg.ai.read.drain(..k); } }
     /// The narrow bar at the right edge: opens and closes the AI helper.
     pub fn ai_bar(&mut self, ctx: &egui::Context) {
-        if !matches!(self.mode, Mode::Browse | Mode::Compare | Mode::Edit) || !self.cfg.asked { return; } if self.chat.paper.is_none() && !self.chat.getting && self.dlg.is_none() { self.get_news(false); }
+        if !matches!(self.mode, Mode::Browse | Mode::Compare | Mode::Edit | Mode::Map) || !self.cfg.asked || !self.cfg.kind_asked || self.simple() { return; } if self.chat.paper.is_none() && !self.chat.getting && self.dlg.is_none() { self.get_news(false); }
         egui::SidePanel::right("ai-bar").exact_width(46.0).resizable(false).frame(egui::Frame::new().fill(ctx.style().visuals.panel_fill).inner_margin(egui::Margin::symmetric(3, 8))).show(ctx, |ui| {
             let on = self.chat.open; let (r, e) = ui.allocate_exact_size(vec2(40.0, 118.0), egui::Sense::click()); let v = ui.visuals(); let back = if on { style::accent(ui) } else if e.hovered() { v.widgets.hovered.bg_fill } else { style::accent(ui).gamma_multiply(0.28) }; let ink = if on { egui::Color32::WHITE } else { v.text_color() }; let p = ui.painter(); p.rect_filled(r, 10.0, back);
             p.text(r.center_top() + vec2(0.0, 22.0), egui::Align2::CENTER_CENTER, ic::ROBOT, egui::FontId::proportional(23.0), ink); p.text(r.center_top() + vec2(0.0, 47.0), egui::Align2::CENTER_CENTER, "AI", egui::FontId::new(16.0, egui::FontFamily::Name("bold".into())), ink); p.text(r.center_bottom() - vec2(0.0, 20.0), egui::Align2::CENTER_CENTER, if on { ic::CARET_RIGHT } else { ic::CARET_LEFT }, egui::FontId::proportional(18.0), ink);
@@ -102,7 +104,7 @@ impl App {
             }
             "open_window" => {
                 let w = s("what"); if matches!(w.as_str(), "all_photos" | "groups") && self.mode != Mode::Browse { self.set_mode(Mode::Browse); } if self.mode == Mode::Edit { return "The editor is open. The user has to close it first.".into(); }
-                match w.as_str() { "check_names" => self.start_check(), "bird_list" => self.life(), "folders_by_bird" => self.start_sort(), "light_medium_heavy" => self.dlg = Some(Dialog::More(More::Level(None))), "settings" => self.dlg = Some(Dialog::Settings), "keys" => self.dlg = Some(Dialog::Help), "import" => self.start_import(), "groups" => if !self.cards() { self.toggle_groups() }, "compare" => self.start_compare(), "slide_show" => self.start_slides(), "edit" => self.start_edit(), "full_screen" => self.set_mode(Mode::Full), "all_photos" => { if self.cards() { self.toggle_groups(); } self.filter = Filter::default(); self.refilter(); } _ => return "There is no such window.".into() } "opened".into()
+                match w.as_str() { "check_names" => self.start_check(), "bird_list" => self.life(), "folders_by_bird" => self.start_sort(), "light_medium_heavy" => self.dlg = Some(Dialog::More(More::Level(None))), "settings" => self.dlg = Some(Dialog::Settings), "keys" => self.dlg = Some(Dialog::Help), "import" => self.start_import(), "photo_map" => self.open_map(), "film_studio" => { let v = self.film_targets(); self.make_film(v); } "place_of_photo" => self.ask_place(), "groups" => if !self.cards() { self.toggle_groups() }, "compare" => self.start_compare(), "slide_show" => self.start_slides(), "edit" => self.start_edit(), "full_screen" => self.set_mode(Mode::Full), "all_photos" => { if self.cards() { self.toggle_groups(); } self.filter = Filter::default(); self.refilter(); } _ => return "There is no such window.".into() } "opened".into()
             }
             "go_to_photo" => { let n = self.shown.len() as isize; let d = match s("where").as_str() { "next" => 1, "previous" => -1, "first" => -n, "last" => n, _ => return "Not known: use next, previous, first or last.".into() }; if n == 0 { return "There are no photos.".into(); } self.step(d); format!("now photo {} of {n}", self.cur + 1) }
             "give_stars" | "give_bird_name" => {
@@ -115,7 +117,7 @@ impl App {
 
     // ---------- the panel ----------
     pub fn chat_panel(&mut self, ctx: &egui::Context) {
-        if !self.chat.open || self.mode == Mode::Slides { return; } let mut send = None; let most = (ctx.screen_rect().width() * 0.5).max(300.0);
+        if !self.chat.open || self.mode == Mode::Slides || self.simple() { return; } let mut send = None; let most = (ctx.screen_rect().width() * 0.5).max(300.0);
         let r = egui::SidePanel::right("ai").resizable(true).default_width(self.cfg.ai.width.clamp(300.0, most)).width_range(300.0..=most).show(ctx, |ui| {
             ui.add_space(8.0); let who = self.cfg.ai.who.min(3);
             ui.horizontal(|ui| { ui.label(style::bold(format!("{}  {}", ic::ROBOT, t("AI helper"))).size(19.0)); ui.with_layout(Layout::right_to_left(Align::Center), |ui| { if style::icon(ui, ic::X, t("Close"), false).clicked() { self.chat.open = false; } if style::icon(ui, ic::GEAR, t("Which AI"), self.chat.setup).clicked() { self.chat.setup = !self.chat.setup; self.chat.news = false; } if !self.chat.lines.is_empty() && style::icon(ui, ic::BROOM, t("New conversation"), false).clicked() { self.chat.stop.store(true, SeqCst); self.chat.turn += 1; self.chat.busy = false; self.chat.part.clear(); self.chat.lines.clear(); self.chat.focus = true; } }); });

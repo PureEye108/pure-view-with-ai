@@ -3,7 +3,7 @@ name: Try the download
 on:
   workflow_dispatch:
     inputs:
-      tag: { default: v1.0.1 }
+      tag: { default: v1.1.0 }
       ai: { description: Also get Ollama and a model, type: boolean, default: true }
 permissions: { contents: read }
 jobs:
@@ -32,6 +32,15 @@ jobs:
           Start-Process -FilePath $env:APP -ArgumentList 'C:\birds'; Start-Sleep 40; Get-Content "C:\d$i\log.txt"; $p = @(Get-Process -Name 'Pure View with Ai' -ErrorAction SilentlyContinue)
           if (-not $p) { throw 'the window closed by itself' }; if (-not (Select-String -Path "C:\d$i\log.txt" -SimpleMatch 'window ready')) { throw 'no window' }
           $p | ForEach-Object { $_.CloseMainWindow() | Out-Null }; $n = 0; while ((Get-Process -Name 'Pure View with Ai' -ErrorAction SilentlyContinue) -and $n -lt 20) { Start-Sleep 1; $n++ }; if (Get-Process -Name 'Pure View with Ai' -ErrorAction SilentlyContinue) { Get-Process -Name 'Pure View with Ai' | Stop-Process -Force; throw 'it did not close' }; "round $i ok" }
+      - name: Places and a film, then the simple download without AI
+        run: |
+          function Run($a, $out) { $p = Start-Process -FilePath $env:APP -ArgumentList $a -RedirectStandardOutput $out -RedirectStandardError "$out.err" -PassThru -Wait -WindowStyle Hidden; Get-Content $out -Encoding UTF8; Get-Content "$out.err" | Select-Object -First 5; if ($p.ExitCode) { throw "exit $($p.ExitCode): $a" } }
+          New-Item -ItemType Directory -Force 'C:\city\2026 Hoi An' | Out-Null; Copy-Item tests\*.jpg 'C:\city\2026 Hoi An'; $h = (Get-ChildItem C:\city -Recurse -Filter *.jpg | Get-FileHash).Hash -join ''
+          Run '--places "C:\city\2026 Hoi An"' p1.txt; Run '--city "truong sa" "C:\city\2026 Hoi An"' p2.txt; Run '--places "C:\city\2026 Hoi An"' p3.txt; if (-not (Select-String -Path p3.txt -SimpleMatch 'VN (written)')) { throw 'place not written' }; if ($h -ne ((Get-ChildItem C:\city -Recurse -Filter *.jpg | Get-FileHash).Hash -join '')) { throw 'a photo was changed' }
+          Run '--film C:\city --out C:\film.mp4 --height 360 --music 1' f1.txt; if (-not (Select-String -Path f1.txt -SimpleMatch 'film ok')) { throw 'no film' }
+          $v = $env:TAG.TrimStart('v'); $ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest "https://github.com/${{ github.repository }}/releases/download/$env:TAG/Pure-View-with-Ai-$v-simple-windows-x64.zip" -OutFile small.zip; "simple zip: $((Get-Item small.zip).Length)"; Expand-Archive small.zip -DestinationPath C:\small; $d = (Get-ChildItem C:\small -Recurse -Filter 'Pure View with Ai.exe').DirectoryName; if ((Test-Path "$d\models") -or (Test-Path "$d\onnxruntime.dll")) { throw 'models in the simple download' }
+          $env:APP = "$d\Pure View with Ai.exe"; Run '--film C:\city --out C:\film2.mp4 --height 360 --music 2' f2.txt; $env:PVAI_TEST = '1'; $env:PVAI_MAP = '1'; $env:PVAI_DATA = 'C:\ds'; $env:PVAI_SHOT = "$PWD\shots\simple.png"; New-Item -ItemType Directory C:\ds | Out-Null; Set-Content C:\ds\settings.json '{"lang":1,"asked":true,"kind_asked":true}'
+          Start-Process -FilePath $env:APP -ArgumentList '"C:\city\2026 Hoi An"'; Start-Sleep 40; Get-Content C:\ds\log.txt; $p = @(Get-Process -Name 'Pure View with Ai' -ErrorAction SilentlyContinue); if (-not $p) { throw 'the simple window closed by itself' }; if (Get-NetTCPConnection -OwningProcess $p.Id -ErrorAction SilentlyContinue) { throw 'the simple program uses the network' }; $p | ForEach-Object { $_.CloseMainWindow() | Out-Null }; Start-Sleep 10; Get-Process -Name 'Pure View with Ai' -ErrorAction SilentlyContinue | Stop-Process -Force; 'simple ok'
       - name: Heavy size, downloaded by the program
         run: |
           $p = Start-Process -FilePath $env:APP -ArgumentList '--get-heavy' -RedirectStandardOutput h.txt -RedirectStandardError h.err -PassThru -Wait -WindowStyle Hidden; Get-Content h.txt, h.err; if (-not (Select-String -Path h.txt -SimpleMatch 'heavy ok: true')) { throw 'heavy' }

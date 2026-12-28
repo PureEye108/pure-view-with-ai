@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/img/icon.png" width="130" alt=""></p>
 <h1 align="center">Pure View with Ai</h1>
-<p align="center">A free photo viewer that names the birds in your photos, on your own computer.<br><a href="https://github.com/PureEye108/pure-view-with-ai/releases/latest"><b>Download for Windows</b></a> · <a href="https://pureeye108.github.io/pure-view-with-ai/">Web page</a> · <a href="README.vi.md">Tiếng Việt</a></p>
+<p align="center">A free photo viewer that names the birds in your photos, shows them on a map and makes films. On your own computer, with AI or without.<br><a href="https://github.com/PureEye108/pure-view-with-ai/releases/latest"><b>Download for Windows</b></a> · <a href="https://pureeye108.github.io/pure-view-with-ai/">Web page</a> · <a href="README.vi.md">Tiếng Việt</a></p>
 
 ![A photo of a White-throated Kingfisher with its name](docs/img/en-browse.jpg)
 
@@ -11,10 +11,20 @@
 - **Check the names** (Q): the doubtful photos one after the other, with example photos for birds of Vietnam.
 - **Folders by bird**, a **bird list** with dates and places, search by bird name.
 - **AI helper**, opened and closed with the button at the right edge (F8): how to use the program, questions about birds, the weather, or anything else. It knows the calendar of 764 birds of Vietnam and the bird news from [Chim Về](https://chim-ve.pureeye.workers.dev/) and gives the links. One click gets the free AI ([Ollama](https://ollama.com)) with a model that fits the computer. Your own key for Gemini, ChatGPT or Claude works too.
+- **Photo map** (M) inside the program, without the internet: photos with GPS or with a city. Hoàng Sa and Trường Sa are always on it.
+- **City folders**: drag photos onto a city. Nothing is copied; the place is written into a small `.xmp` file beside the photo. Similar photos of the same moment get it too, and one click takes it back.
+- **Which city?** (P) A suggestion from the folder name and from photos of the same time. The AI on your computer can look at the picture; it is saved only when you click it.
+- **Films**: [Memory Film Studio](https://github.com/PureEye108/memory-film-studio) is built in, with ten styles, free music and a travel map.
 - A complete viewer: stars, sharpness check, compare, RAW files, edit, convert, import from camera. It is made from [Pure Photo Viewer](https://github.com/PureEye108/pure-photo-viewer).
 - 36 languages: English and Vietnamese by hand, the others translated by a computer.
 
 ![Checking a name](docs/img/en-check.webp)
+
+![Photos on the map](docs/img/en-map.webp)
+
+## With AI, or simple and offline
+
+There are two downloads. The large one has everything. The *simple* one has no AI and no bird names and never goes to the internet; viewer, map, city folders and films are the same. In the large one you choose at the first start and can change it in the settings.
 
 ## Install
 
@@ -36,6 +46,6 @@ See [BUILD.md](BUILD.md).
 
 ## Licence
 
-The source code is under the [MIT licence](LICENSE). The bird models have their own: BirdTrace is CC BY-NC 4.0, so **the program together with its models may not be used to earn money**; OSEA is GPL-3.0. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+The source code is under the [MIT licence](LICENSE). The bird models have their own: BirdTrace is CC BY-NC 4.0, so **the program together with its bird models may not be used to earn money** (the simple download does not contain them); OSEA is GPL-3.0. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 Birds in the pictures: danielarah, don54, james_birdtourasia, svetlanarussia and terolinjama on iNaturalist (CC0).

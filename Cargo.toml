@@ -1,6 +1,6 @@
 [package]
 name = "pure-view-with-ai"
-version = "1.0.1"
+version = "1.1.0"
 edition = "2021"
 description = "A photo viewer that names the birds in your photos, on your own computer"
 license = "MIT"
@@ -8,7 +8,7 @@ license = "MIT"
 [dependencies]
 eframe = { version = "0.32", default-features = false, features = ["glow", "default_fonts"] }
 egui-phosphor = { version = "0.10", default-features = false, features = ["regular", "fill"] }
-image = { version = "0.25", default-features = false, features = ["png", "gif", "webp", "tiff", "bmp", "ico", "tga", "pnm", "hdr", "exr", "qoi", "dds"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp", "tiff", "bmp", "ico", "tga", "pnm", "hdr", "exr", "qoi", "dds"] }
 turbojpeg = "1.4"
 heifer = { version = "1.10", default-features = false, features = ["heic", "avif"] }
 jxl-oxide = "0.12"
@@ -33,6 +33,12 @@ tiff = "0.11"
 raw-window-handle = "0.6"
 base64 = "0.22"
 sha2 = "0.10"
+# the film part (Memory Film Studio)
+jpeg-decoder = "0.3"
+flate2 = "1"
+rustfft = "6"
+unicode-normalization = "0.1"
+zip = { version = "2", default-features = false, features = ["deflate"] }
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "directml", "api-24"] }
 
 [target.'cfg(unix)'.dependencies]

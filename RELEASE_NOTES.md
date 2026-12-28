@@ -1,18 +1,21 @@
-For Windows 10 and 11 (64 bit).
+For Windows 10 and 11 (64 bit). Two downloads:
 
-New in 1.0.1: the heavy size works after the download inside the program (in 1.0.0 it did not find the file); a clear message when Ollama does not find its models.
+- **`Pure-View-with-Ai-1.1.0-windows-x64.zip`**: everything, with bird names and the AI helper
+- **`Pure-View-with-Ai-1.1.0-simple-windows-x64.zip`**: simple and offline, without AI. It never goes to the internet
 
-**Install:** download `Pure-View-with-Ai-1.0.1-windows-x64.zip`, unpack it, open *Pure View with Ai*. The program is not signed: if Windows shows a blue warning, click *More info*, then *Run anyway*.
+Unpack the zip, open *Pure View with Ai*. The program is not signed: if Windows shows a blue warning, click *More info*, then *Run anyway*.
 
-- Names 11,172 kinds of birds by itself and says how sure it is
-- **Bird name** button in the main menu
-- AI helper with a button at the right edge; one click gets the free AI (Ollama) that fits your computer
-- Bird news and the bird calendar of Vietnam from the website Chim Về, with links
-- You can help: if you say yes, corrected names and errors are sent to the maker, and you can delete them again
-- The heavy size is downloaded inside the program
+New in 1.1.0:
 
-`bioclip.bin` is the file for the heavy size. The program gets it by itself; you do not need to download it.
+- **Photo map** (M), inside the program, no internet needed. Hoàng Sa and Trường Sa are always on it
+- **City folders**: drag photos onto a city. Nothing is copied, the photo gets the place and appears in the list
+- Similar photos of the same moment get the same place, with one click to take it back
+- **Place of the photo** (P): a suggestion from the folder name and from photos of the same time; the AI on your computer can look at the picture too
+- **Films**: Memory Film Studio is built in, with music, ten styles and a travel map
+- Choose at the first start, or in the settings: *Simple and offline* or *With AI*
 
-**Tiếng Việt:** tải tệp zip, giải nén, mở *Pure View with Ai*. Nếu Windows hiện cảnh báo màu xanh, bấm *More info*, rồi *Run anyway*.
+`bioclip.bin` is the file for the heavy size of the bird names. The program gets it by itself; you do not need to download it.
 
-Free, not for earning money (one of the bird models is CC BY-NC 4.0). Licences: LICENCES.txt in the zip.
+**Tiếng Việt:** có hai bản tải: bản đầy đủ có AI, và bản *simple* đơn giản không có AI, không cần mạng. Tải tệp zip, giải nén, mở *Pure View with Ai*. Nếu Windows hiện cảnh báo màu xanh, bấm *More info*, rồi *Run anyway*. Mới: bản đồ ảnh có Hoàng Sa và Trường Sa, thư mục thành phố, đoán thành phố, làm phim có nhạc.
+
+Free. The download with AI must not be used to earn money (one of the bird models is CC BY-NC 4.0). Licences: LICENCES.txt in the zip.
