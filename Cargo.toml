@@ -1,6 +1,6 @@
 [package]
 name = "pure-view-with-ai"
-version = "1.1.0"
+version = "1.1.1"
 edition = "2021"
 description = "A photo viewer that names the birds in your photos, on your own computer"
 license = "MIT"

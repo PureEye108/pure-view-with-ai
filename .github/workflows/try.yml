@@ -3,7 +3,7 @@ name: Try the download
 on:
   workflow_dispatch:
     inputs:
-      tag: { default: v1.1.0 }
+      tag: { default: v1.1.1 }
       ai: { description: Also get Ollama and a model, type: boolean, default: true }
 permissions: { contents: read }
 jobs:

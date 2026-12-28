@@ -67,6 +67,11 @@ fn lands() -> &'static Vec<(String, [f64; 2], f64)> {
 }
 /// The most important towns first.
 fn towns() -> &'static Vec<(String, [f64; 2], u32)> { static T: OnceLock<Vec<(String, [f64; 2], u32)>> = OnceLock::new(); T.get_or_init(|| { let Some(w) = place::world() else { return vec![] }; let mut v: Vec<_> = w.places.iter().filter(|p| !["Hoàng Sa", "Trường Sa"].contains(&p.name.as_str())).map(|p| (p.name.clone(), flat(p.lat as f64, p.lon as f64), p.pop.max(if p.cc.starts_with("VN") { p.pop * 2 } else { 0 }))).collect(); v.sort_by_key(|x| std::cmp::Reverse(x.2)); v }) }
+/// Where the name of a group of islands stands: at its own place, or, when the map is so close that this place is outside, inside the picture. Nothing when the islands are not in the picture at all.
+fn label_spot(at: Pos2, part: [Pos2; 2], r: Rect) -> Option<Pos2> {
+    let part = Rect::from_two_pos(part[0], part[1]); if !part.intersects(r) { return None; } let seen = part.intersect(r); let room = r.shrink2(vec2((r.width() * 0.4).min(130.0), (r.height() * 0.4).min(56.0)));
+    if room.contains(at) { return Some(at); } let c = pos2(at.x.clamp(seen.left(), seen.right()), at.y.clamp(seen.top(), seen.bottom())); Some(pos2(c.x.clamp(room.left(), room.right()), c.y.clamp(room.top(), room.bottom())))
+}
 /// Photos that lie close together on the screen are one group.
 fn together(l: &[(PathBuf, [f64; 2])], px: f64) -> Vec<Group> {
     let cell = 62.0 / px; let mut m: HashMap<(i64, i64), Vec<usize>> = HashMap::new(); for (i, x) in l.iter().enumerate() { m.entry(((x.1[0] / cell) as i64, (x.1[1] / cell) as i64)).or_default().push(i); }
@@ -116,7 +121,7 @@ impl App {
         let tiles: Vec<Rect> = m.groups.iter().map(|g| Rect::from_center_size(m.screen(g.at), vec2(64.0, 66.0))).filter(|q| q.intersects(r)).collect();
         let mut used: Vec<Rect> = vec![]; for (l, at, n) in [(&film::map::HS[..], (16.5, 112.0), "Hoàng Sa"), (&film::map::TS[..], (10.0, 113.6), "Trường Sa")] {
             for q in l { let s = m.screen(flat(q.1, q.0)); if r.contains(s) { let z = (m.px as f32 / 9000.0).clamp(0.8, 3.2); p.circle_filled(s, z, if dark { Color32::from_rgb(150, 160, 165) } else { Color32::from_rgb(120, 108, 92) }); } }
-            let s = m.screen(flat(at.0, at.1)); if !r.expand(120.0).contains(s) { continue; } let far = m.px < 5_000.0; let z = if far { 11.0 } else if m.px < 14_000.0 { 13.0 } else { 16.0 }; let b = FontId::new(z, egui::FontFamily::Name("bold".into())); let name = if lang::is_vi() { format!("Quần đảo {n}") } else { n.to_string() }; let land = if lang::is_vi() { "(Việt Nam)" } else { "(Vietnam)" };
+            let Some(s) = label_spot(m.screen(flat(at.0, at.1)), if n == "Hoàng Sa" { [m.screen(flat(17.3, 110.9)), m.screen(flat(15.5, 113.1))] } else { [m.screen(flat(11.8, 111.3)), m.screen(flat(7.4, 115.2))] }, r) else { continue }; let far = m.px < 5_000.0; let z = if far { 11.0 } else if m.px < 14_000.0 { 13.0 } else { 16.0 }; let b = FontId::new(z, egui::FontFamily::Name("bold".into())); let name = if lang::is_vi() { format!("Quần đảo {n}") } else { n.to_string() }; let land = if lang::is_vi() { "(Việt Nam)" } else { "(Vietnam)" };
             let s = s + vec2(0.0, if n == "Hoàng Sa" { 0.0 } else { 6.0 }); let half = vec2(name.chars().count() as f32 * z * 0.3 + 8.0, z * 1.4); let s = [vec2(0.0, 0.0), vec2(0.0, 52.0), vec2(0.0, -52.0), vec2(half.x + 40.0, 0.0), vec2(-half.x - 40.0, 0.0), vec2(half.x + 40.0, 52.0), vec2(0.0, 84.0)].into_iter().map(|d| s + d).find(|s| { let b = Rect::from_center_size(if far { *s + vec2(half.x, 0.0) } else { *s }, half * 2.0); !tiles.iter().any(|q| q.intersects(b)) }).unwrap_or(s); if far { used.push(word(s, Align2::LEFT_CENTER, &format!("{name} {land}"), b, water).expand(2.0)); } else { let a = word(s, Align2::CENTER_BOTTOM, &name, b.clone(), water); let c = word(s, Align2::CENTER_TOP, land, FontId::proportional(z - 2.0), water); used.push(a.union(c).expand(3.0)); } }
         // names of countries and towns, as many as there is room for
         let now = Shot { mid: m.mid, px: m.px, size: [r.width() as usize, r.height() as usize], dark: lang::is_vi() }; if m.words.0 != now {
@@ -172,6 +177,11 @@ mod tests {
     #[test] fn draws_vietnam() {
         place::shared(); let s = Shot { mid: flat(16.0, 107.5), px: 9000.0, size: [500, 500], dark: false }; let i = paint(&s); let at = |a: f64, o: f64| { let q = flat(a, o); i.pixels[(((q[1] - s.mid[1]) * s.px + 250.0) as usize) * 500 + ((q[0] - s.mid[0]) * s.px + 250.0) as usize] };
         assert!(at(16.5, 106.5).r() > 230); assert!(at(17.5, 109.0).r() < 215); assert!(lands().iter().any(|l| l.0 == "Vietnam")); let v = lands().iter().find(|l| l.0 == "Vietnam").unwrap(); let g = round(v.1[0], v.1[1]); assert_eq!(place::world().unwrap().country_at(g.0, g.1).unwrap().name, "Vietnam");
+    }
+    #[test] fn islands_are_always_named() {
+        let r = Rect::from_min_size(pos2(0.0, 0.0), vec2(1200.0, 800.0)); let mut v = View { area: r, ..Default::default() };
+        for zoom in [2.5, 4.0, 6.0, 8.0, 9.0, 11.0, 12.5] { for (l, a, part) in [(&film::map::HS[..], (16.5, 112.0), [(17.3, 110.9), (15.5, 113.1)]), (&film::map::TS[..], (10.0, 113.6), [(11.8, 111.3), (7.4, 115.2)])] { for i in l { v.look((i.1, i.0), zoom); let s = label_spot(v.screen(flat(a.0, a.1)), part.map(|p| v.screen(flat(p.0, p.1))), r); assert!(s.is_some_and(|s| r.shrink(40.0).contains(s)), "{zoom} {i:?} {s:?}"); } } }
+        v.look((48.8, 2.3), 9.0); assert_eq!(label_spot(v.screen(flat(16.5, 112.0)), [v.screen(flat(17.3, 110.9)), v.screen(flat(15.5, 113.1))], r), None);
     }
     #[test] fn groups() { let l: Vec<(PathBuf, [f64; 2])> = [(16.06, 108.2), (16.07, 108.21), (21.0, 105.8), (15.88, 108.33)].iter().enumerate().map(|(i, p)| (PathBuf::from(i.to_string()), flat(p.0, p.1))).collect(); let g = together(&l, 5000.0); assert_eq!((g.len(), g[0].v.len()), (2, 3)); let f = together(&l, 200_000.0); assert_eq!(f.len(), 3); assert_eq!(f[0].v, [0, 1]); }
 }

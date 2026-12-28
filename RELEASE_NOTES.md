@@ -1,9 +1,11 @@
 For Windows 10 and 11 (64 bit). Two downloads:
 
-- **`Pure-View-with-Ai-1.1.0-windows-x64.zip`**: everything, with bird names and the AI helper
-- **`Pure-View-with-Ai-1.1.0-simple-windows-x64.zip`**: simple and offline, without AI. It never goes to the internet
+- **`Pure-View-with-Ai-1.1.1-windows-x64.zip`**: everything, with bird names and the AI helper
+- **`Pure-View-with-Ai-1.1.1-simple-windows-x64.zip`**: simple and offline, without AI. It never goes to the internet
 
 Unpack the zip, open *Pure View with Ai*. The program is not signed: if Windows shows a blue warning, click *More info*, then *Run anyway*.
+
+New in 1.1.1: the names Hoàng Sa and Trường Sa stay on the map also when it is very close.
 
 New in 1.1.0:
 
