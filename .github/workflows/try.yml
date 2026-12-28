@@ -27,9 +27,11 @@ jobs:
           foreach ($l in 1, 2) { Run "--birds TH --level $l --no-card C:\birds\kingfisher.jpg C:\birds\hornbill.jpg C:\birds\magpie.jpg" "l$l.txt"; foreach ($n in 'Halcyon smyrnensis', 'Buceros bicornis', 'Urocissa erythroryncha') { if (-not (Select-String -Path "l$l.txt" -SimpleMatch $n)) { throw "$n missing, size $l" } } }
       - name: The window opens three times and closes
         run: |
+          # this computer has no graphics card: the program then starts itself again with its own drawing, so the window belongs to a second process
           foreach ($i in 1..3) { $env:PVAI_TEST = '1'; $env:PVAI_DATA = "C:\d$i"; $env:PVAI_SHOT = "$PWD\shots\window-$i.png"
-          $p = Start-Process -FilePath $env:APP -ArgumentList 'C:\birds' -PassThru; Start-Sleep 35; if ($p.HasExited) { Get-Content "C:\d$i\log.txt"; throw 'the window closed by itself' }
-          if (-not (Select-String -Path "C:\d$i\log.txt" -SimpleMatch 'window ready')) { throw 'no window' }; $p.CloseMainWindow() | Out-Null; if (-not $p.WaitForExit(12000)) { $p.Kill(); throw 'it did not close' }; "round $i ok" }
+          Start-Process -FilePath $env:APP -ArgumentList 'C:\birds'; Start-Sleep 40; Get-Content "C:\d$i\log.txt"; $p = @(Get-Process -Name 'Pure View with Ai' -ErrorAction SilentlyContinue)
+          if (-not $p) { throw 'the window closed by itself' }; if (-not (Select-String -Path "C:\d$i\log.txt" -SimpleMatch 'window ready')) { throw 'no window' }
+          $p | ForEach-Object { $_.CloseMainWindow() | Out-Null }; $n = 0; while ((Get-Process -Name 'Pure View with Ai' -ErrorAction SilentlyContinue) -and $n -lt 20) { Start-Sleep 1; $n++ }; if (Get-Process -Name 'Pure View with Ai' -ErrorAction SilentlyContinue) { Get-Process -Name 'Pure View with Ai' | Stop-Process -Force; throw 'it did not close' }; "round $i ok" }
       - name: Heavy size, downloaded by the program
         run: |
           $p = Start-Process -FilePath $env:APP -ArgumentList '--get-heavy' -RedirectStandardOutput h.txt -RedirectStandardError h.err -PassThru -Wait -WindowStyle Hidden; Get-Content h.txt, h.err; if (-not (Select-String -Path h.txt -SimpleMatch 'heavy ok: true')) { throw 'heavy' }
