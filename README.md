@@ -10,12 +10,13 @@
 - **Bird name** button in the main menu (N): the most likely names, one click to correct.
 - **Check the names** (Q): the doubtful photos one after the other, with example photos for birds of Vietnam.
 - **Folders by bird**, a **bird list** with dates and places, search by bird name.
-- **AI helper**, opened and closed with the button at the right edge (F8): how to use the program, questions about birds, the weather, or anything else. It knows the calendar of 764 birds of Vietnam and the bird news from [Chim Về](https://chim-ve.pureeye.workers.dev/) and gives the links. One click gets the free AI ([Ollama](https://ollama.com)) with a model that fits the computer. Your own key for Gemini, ChatGPT or Claude works too.
+- **News** in the language of the program: birds in Vietnam, birds around the world, and international news.
+- **AI helper**, opened and closed with the button at the right edge (F8): how to use the program, questions about birds, the weather, or anything else. It knows the calendar of 764 birds of Vietnam and the bird news from [Chim Về](https://chim-ve.pureeye.workers.dev/) and gives the links. The program shows AI models and says for each one if it is quick, slow or too large for your computer; room for opening RAW photos is kept free. One click puts the free AI ([Ollama](https://ollama.com) and the model) into the folder of the program. Nothing is installed in Windows. Your own key for Gemini, ChatGPT or Claude works too.
 - **Photo map** (M) inside the program, without the internet: photos with GPS or with a city. Hoàng Sa and Trường Sa are always on it.
 - **City folders**: drag photos onto a city. Nothing is copied; the place is written into a small `.xmp` file beside the photo. Similar photos of the same moment get it too, and one click takes it back.
 - **Which city?** (P) A suggestion from the folder name and from photos of the same time. The AI on your computer can look at the picture; it is saved only when you click it.
 - **Films**: [Memory Film Studio](https://github.com/PureEye108/memory-film-studio) is built in, with ten styles, free music and a travel map.
-- A complete viewer: stars, sharpness check, compare, RAW files, edit, convert, import from camera. It is made from [Pure Photo Viewer](https://github.com/PureEye108/pure-photo-viewer).
+- A complete viewer: stars, sharpness check, compare, RAW files of all camera makers (tried with 220 samples from about 190 cameras), edit, convert, import from camera. It is made from [Pure Photo Viewer](https://github.com/PureEye108/pure-photo-viewer).
 - 36 languages: English and Vietnamese by hand, the others translated by a computer.
 
 ![Checking a name](docs/img/en-check.webp)

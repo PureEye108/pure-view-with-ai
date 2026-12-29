@@ -17,6 +17,9 @@ fn main() {
     let mut files = vec![PathBuf::from("csrc/raw.cpp")];
     sources(Path::new("vendor/LibRaw/src"), &mut files);
     let mut b = cc::Build::new();
+    let mut g = cc::Build::new(); // GoPro's decoder for .gpr
+    let mut l = vec![]; for d in ["vc5_decoder", "vc5_common", "common/private"] { let mut v: Vec<_> = std::fs::read_dir(format!("vendor/gpr/{d}")).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|e| e == "c")).collect(); v.sort(); l.extend(v); g.include(format!("vendor/gpr/{d}")); b.include(format!("vendor/gpr/{d}")); }
+    g.include("vendor/gpr/common/public").warnings(false).opt_level(3).define("GPR_TIMING", "0").define("NDEBUG", None).flag_if_supported("-w").files(l); b.include("vendor/gpr/common/public");
     b.cpp(true).warnings(false).opt_level(3).include("vendor/LibRaw");
     b.define("NO_JASPER", None).define("NO_LCMS", None).define("LIBRAW_NODLL", None).define("NO_JPEG", None).define("USE_X3FTOOLS", None);
     b.flag_if_supported("-std=c++14").flag_if_supported("/EHsc").flag_if_supported("-w");
@@ -29,6 +32,7 @@ fn main() {
         }
     }
     b.files(files).compile("ppvraw");
+    g.compile("ppvgpr"); // after ppvraw, which needs it
     if std::env::var("TARGET").is_ok_and(|t| t.ends_with("windows-gnu")) {
         for d in ["libstdc++.a", "libgcc_eh.a"] {
             let o = std::process::Command::new("x86_64-w64-mingw32-g++").arg(format!("-print-file-name={d}")).output().expect("mingw");

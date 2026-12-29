@@ -14,14 +14,9 @@ pub const SERVICES: [Service; 4] = [
     Service { id: "openai", name: "ChatGPT (OpenAI)", base: "https://api.openai.com/v1", page: "https://platform.openai.com/api-keys", good: &["-mini", "gpt-"] },
     Service { id: "claude", name: "Claude (Anthropic)", base: "https://api.anthropic.com/v1", page: "https://platform.claude.com/settings/keys", good: &["claude-haiku", "claude-sonnet", "claude-"] },
 ];
-/// The model that most computers can use well.
-pub const SMALL: &str = "qwen3.5:4b";
-/// The cleverest model that this computer can use quickly: the large one needs a graphics card with 8 GB, little memory gets the smallest.
-pub fn small() -> &'static str { static S: std::sync::OnceLock<&str> = std::sync::OnceLock::new(); S.get_or_init(|| best(crate::brain::memory(), strong())) }
-fn strong() -> bool { crate::brain::card().is_some_and(|c| c.2 >= 7500) }
-fn best(memory: f32, strong: bool) -> &'static str { if memory > 0.0 && memory < 7.4 { "qwen3.5:2b" } else if strong && memory > 15.0 { "qwen3.5:9b" } else { SMALL } }
-/// About how much room a model takes, in GB.
-pub fn room(n: &str) -> f32 { match n { "qwen3.5:9b" => 6.6, "qwen3.5:2b" => 2.7, _ => 3.4 } }
+/// The model that fits this computer best.
+pub fn small() -> &'static str { static S: std::sync::OnceLock<&str> = std::sync::OnceLock::new(); S.get_or_init(|| crate::own::Pc::here().best().map(|m| m.id).unwrap_or("qwen3.5:2b")) }
+fn strong() -> bool { crate::brain::card().is_some_and(|c| c.2 >= 8600) }
 const SEARCH: &str = "https://api.tavily.com";
 
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
@@ -34,12 +29,12 @@ pub struct Cfg { pub who: usize, /// the chosen model of every service
 impl Default for Cfg { fn default() -> Self { Cfg { who: 0, model: Default::default(), web: true, agreed: vec![], picked: vec![], width: 390.0, news: true, read: vec![] } } }
 
 /// Tests put a small server in the place of the real ones.
-fn base(who: usize) -> String { if let Ok(b) = std::env::var("PVAI_AI") { return b; } SERVICES[who].base.into() }
+fn base(who: usize) -> String { if let Ok(b) = std::env::var("PVAI_AI") { return b; } if who == 0 && crate::own::there() { return crate::own::address(); } SERVICES[who].base.into() }
 fn search_base() -> String { std::env::var("PVAI_SEARCH").unwrap_or_else(|_| SEARCH.into()) }
 
 // ---------- talking to a server ----------
 fn quote(s: &str) -> String { let mut o = String::with_capacity(s.len() + 16); for c in s.chars() { match c { '\\' => o += "\\\\", '"' => o += "\\\"", '\n' => o += "\\n", '\r' => o += "\\r", '\t' => o += "\\t", c if (c as u32) < 32 => {} c => o.push(c) } } o }
-fn hide(_c: &mut Command) { #[cfg(windows)] { use std::os::windows::process::CommandExt; _c.creation_flags(0x0800_0000); } }
+pub fn hide(_c: &mut Command) { #[cfg(windows)] { use std::os::windows::process::CommandExt; _c.creation_flags(0x0800_0000); } }
 /// Sends something and gives back the status and the text. The key goes to curl through a pipe: it is in no file, no log and no list of programs.
 /// `line` gets every complete line while the answer is still coming.
 fn send(url: &str, heads: &[(&str, String)], body: Option<&Value>, secs: u32, stop: &AtomicBool, mut line: impl FnMut(&str)) -> Result<(u16, String), String> {
@@ -70,7 +65,7 @@ fn trouble(who: usize, code: u16, s: &str) -> String {
 }
 
 // ---------- which models are there ----------
-fn ollama() -> Option<PathBuf> { let mut v: Vec<PathBuf> = vec![]; if let Some(d) = std::env::var_os("LOCALAPPDATA") { v.push(PathBuf::from(d).join("Programs/Ollama/ollama.exe")); } if let Some(d) = std::env::var_os("ProgramFiles") { v.push(PathBuf::from(d).join("Ollama/ollama.exe")); } for d in ["/usr/local/bin/ollama", "/usr/bin/ollama", "/opt/homebrew/bin/ollama", "/Applications/Ollama.app/Contents/Resources/ollama"] { v.push(d.into()); } v.into_iter().find(|p| p.is_file()) }
+pub fn ollama() -> Option<PathBuf> { let mut v: Vec<PathBuf> = vec![]; if let Some(d) = std::env::var_os("LOCALAPPDATA") { v.push(PathBuf::from(d).join("Programs/Ollama/ollama.exe")); } if let Some(d) = std::env::var_os("ProgramFiles") { v.push(PathBuf::from(d).join("Ollama/ollama.exe")); } for d in ["/usr/local/bin/ollama", "/usr/bin/ollama", "/opt/homebrew/bin/ollama", "/Applications/Ollama.app/Contents/Resources/ollama"] { v.push(d.into()); } v.into_iter().find(|p| p.is_file()) }
 #[derive(Clone, Debug, PartialEq)]
 pub enum Ready { /// the models, the best one first
     Yes(Vec<String>), /// Ollama is not installed; it is there but has no model
@@ -78,8 +73,9 @@ pub enum Ready { /// the models, the best one first
 /// Looks whether the AI can be used. Starts Ollama when it is installed but sleeping.
 pub fn ready(who: usize) -> Ready {
     if who == 0 {
+        if crate::own::there() { if let Err(e) = crate::own::start() { return Ready::Bad(e); } }
         let url = base(0) + "/api/tags"; let mut r = quick(&url, &[], None, 6);
-        if r.is_err() { let Some(x) = ollama() else { return Ready::Install }; let mut c = Command::new(x); c.arg("serve").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()); hide(&mut c); let _ = c.spawn(); for _ in 0..20 { std::thread::sleep(Duration::from_millis(500)); r = quick(&url, &[], None, 6); if r.is_ok() { break; } } }
+        if r.is_err() && !crate::own::there() { let Some(x) = ollama() else { return Ready::Install }; let mut c = Command::new(x); c.arg("serve").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()); hide(&mut c); let _ = c.spawn(); for _ in 0..20 { std::thread::sleep(Duration::from_millis(500)); r = quick(&url, &[], None, 6); if r.is_ok() { break; } } }
         let s = match r { Ok((200, s)) => s, Ok((c, s)) => return Ready::Bad(trouble(0, c, &s)), Err(e) => return Ready::Bad(e) };
         let v: Value = serde_json::from_str(&s).unwrap_or(Value::Null);
         // models that only run on the servers of Ollama are left out: this choice says "on this computer"
@@ -100,26 +96,28 @@ fn local_rank(n: &str, size: u64) -> usize { rank(0, n) + if size > 7_000_000_00
 pub fn weak(n: &str) -> bool { !["qwen3", "gemma3", "gemma4", "qwen2.5:7b", "qwen2.5:14b", "llama3.1"].iter().any(|g| n.starts_with(g)) || n.contains(":0.") || n.ends_with(":1b") || n.contains("1.7b") }
 /// Leaves out what makes pictures, voices or numbers.
 fn talks(who: usize, n: &str) -> bool { let bad = ["embed", "image", "tts", "live", "audio", "transcribe", "realtime", "whisper", "dall", "moderation", "search", "imagen", "veo", "aqa", "instruct", "codex", "sora", "robotics", "computer-use", "lyria", "research"]; !bad.iter().any(|w| n.contains(w)) && match who { 1 => n.starts_with("gemini") || n.starts_with("gemma"), 2 => n.starts_with("gpt") || n.starts_with('o'), 3 => n.starts_with("claude"), _ => true } }
-/// Gets the small model for Ollama; `told` hears the share that is here.
-pub fn pull(stop: &AtomicBool, told: impl Fn(f32)) -> Result<(), String> {
-    let mut bad = String::new(); let mut done = false; let r = send(&(base(0) + "/api/pull"), &[], Some(&json!({"model": std::env::var("PVAI_MODEL").unwrap_or_else(|_| small().into())})), 7200, stop, |l| if let Ok(v) = serde_json::from_str::<Value>(l) { if let Some(e) = v["error"].as_str() { bad = e.into(); } if v["status"] == "success" { done = true; } if let (Some(a), Some(b)) = (v["completed"].as_f64(), v["total"].as_f64()) { if b > 1e8 { told((a / b) as f32); } } })?;
-    if done && r.0 == 200 { Ok(()) } else { Err(if bad.is_empty() { trouble(0, r.0, &r.1) } else { bad }) }
-}
-
-/// Gets the free program Ollama from its maker, checks that it is really his, installs it without questions and gets the model.
-/// `told` hears the step (0 the program, 1 installing, 2 the model) and the share.
-pub fn install(stop: &AtomicBool, told: impl Fn(u8, f32)) -> Result<(), String> {
-    if matches!(ready(0), Ready::Install) {
-        if !cfg!(windows) { return Err(t("Please install Ollama from its web page, then click “Look again”.").into()); }
-        let no = || t("The download did not work. Check the internet connection and the free space on the disk, then try again.").to_string(); let url = "https://ollama.com/download/OllamaSetup.exe"; let f = store::data_dir().join("OllamaSetup.exe"); let part = store::data_dir().join("OllamaSetup.part"); let len = |p: &PathBuf| std::fs::metadata(p).map(|m| m.len()).unwrap_or(0);
-        let mut c = Command::new("curl"); c.args(["-sIL", "--max-time", "40", url]).stdin(Stdio::null()).stderr(Stdio::null()); hide(&mut c); let size = c.output().ok().and_then(|o| String::from_utf8_lossy(&o.stdout).lines().filter_map(|l| l.to_lowercase().strip_prefix("content-length:").and_then(|x| x.trim().parse::<u64>().ok())).next_back()).unwrap_or(0);
-        if len(&f) == 0 || (size > 0 && len(&f) != size) { let _ = std::fs::remove_file(&f); if size > 0 && len(&part) >= size { let _ = std::fs::remove_file(&part); } let mut p = crate::fetch::load(url, &part).map_err(|_| no())?; let ok = loop { if stop.load(SeqCst) { let _ = p.kill(); let _ = p.wait(); return Err(t("Stopped.").into()); } told(0, if size > 0 { len(&part) as f32 / size as f32 } else { 0.0 }); if let Some(s) = p.try_wait().map_err(|e| e.to_string())? { break s.success(); } std::thread::sleep(Duration::from_millis(250)); }; if !ok || len(&part) < 50_000_000 || (size > 0 && len(&part) != size) { return Err(no()); } std::fs::rename(&part, &f).map_err(|e| e.to_string())?; }
-        told(1, 0.0); let mut c = Command::new("powershell"); c.args(["-NoProfile", "-NonInteractive", "-Command", "$s = Get-AuthenticodeSignature -LiteralPath $env:PVAI_F; if ($s.Status -eq 'Valid' -and $s.SignerCertificate.Subject -match 'O=\"?Ollama') { 'good' } else { $s.Status; $s.SignerCertificate.Subject }"]).env("PVAI_F", &f).env_remove("PSModulePath").stdin(Stdio::null()).stderr(Stdio::null()); hide(&mut c);
-        let s = c.output().map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default(); if s != "good" { store::log(&format!("error: signature of the Ollama setup: {s}")); let _ = std::fs::remove_file(&f); return Err(t("The file from Ollama could not be checked, so it was not used.").into()); }
-        let mut c = Command::new(&f); c.args(["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()); let mut p = c.spawn().map_err(|e| e.to_string())?; let t0 = Instant::now(); loop { if p.try_wait().map_err(|e| e.to_string())?.is_some() || (ollama().is_some() && t0.elapsed().as_secs() > 240) { break; } if t0.elapsed().as_secs() > 1200 { break; } told(1, (t0.elapsed().as_secs_f32() / 90.0).min(0.95)); std::thread::sleep(Duration::from_millis(300)); }
-        if ollama().is_none() { return Err(t("Ollama could not be installed.").into()); } let _ = std::fs::remove_file(&f);
+/// Gets a model for the Ollama at this address; `told` hears the share that is here.
+pub fn pull_from(at: &str, id: &str, stop: &AtomicBool, told: impl Fn(f32)) -> Result<(), String> {
+    let mut why = String::new();
+    // a weak connection breaks now and then: what is here already stays, so it simply goes on
+    for turn in 0..5 {
+        if turn > 0 { for _ in 0..30 { if stop.load(SeqCst) { return Err(t("Stopped.").into()); } std::thread::sleep(Duration::from_millis(100)); } }
+        let mut bad = String::new(); let mut done = false; let mut size: std::collections::HashMap<String, (f64, f64)> = Default::default(); let r = send(&format!("{at}/api/pull"), &[], Some(&json!({"model": id})), 40_000, stop, |l| if let Ok(v) = serde_json::from_str::<Value>(l) { if let Some(e) = v["error"].as_str() { bad = e.into(); } if v["status"] == "success" { done = true; } if let (Some(a), Some(b)) = (v["completed"].as_f64(), v["total"].as_f64()) { size.insert(v["digest"].as_str().unwrap_or("").into(), (a, b)); let b: f64 = size.values().map(|x| x.1).sum(); if b > 1e8 { told((size.values().map(|x| x.0).sum::<f64>() / b) as f32); } } });
+        match r { Ok((200, _)) if done => return Ok(()), Ok((c, s)) => why = if bad.is_empty() { trouble(0, c, &s) } else { bad }, Err(e) => { if stop.load(SeqCst) { return Err(e); } why = e; } }
     }
-    let want = std::env::var("PVAI_MODEL").unwrap_or_else(|_| small().into()); match ready(0) { Ready::Yes(l) if l.contains(&want) => Ok(()), Ready::Yes(_) | Ready::NoModel => { told(2, 0.0); pull(stop, |x| told(2, x)) } Ready::Bad(e) => Err(e), _ => Err(t("Ollama could not be installed.").into()) }
+    Err(format!("{}\n{why}", t("The download did not work. Check the internet connection and the free space on the disk, then try again.")))
+}
+pub fn delete(at: &str, id: &str) -> Result<(), String> { let mut c = crate::fetch::curl(); c.args(["-q", "-s", "--noproxy", "*", "--max-time", "30", "-X", "DELETE", "-H", "Content-Type: application/json", "-d", &json!({"model": id}).to_string(), "-o", if cfg!(windows) { "NUL" } else { "/dev/null" }, "-w", "%{http_code}", &format!("{at}/api/delete")]).stdin(Stdio::null()).stderr(Stdio::null()); hide(&mut c); match c.output() { Ok(o) if o.stdout == b"200" => Ok(()), _ => Err(t("The AI could not answer.").into()) } }
+/// The model that the program used last.
+static USED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+fn using(m: &str) { *USED.lock().unwrap_or_else(|e| e.into_inner()) = m.into(); crate::own::my_turn(); crate::own::choose_place(m); }
+pub fn is_loaded(m: &str) -> bool { matches!(quick(&(base(0) + "/api/ps"), &[], None, 3), Ok((200, s)) if serde_json::from_str::<Value>(&s).is_ok_and(|v| v["models"].as_array().is_some_and(|l| l.iter().any(|x| x["name"] == m)))) }
+/// Takes the model out of the memory; it stays on the disk. What other programs use is left alone.
+pub fn rest() { let mine = USED.lock().unwrap_or_else(|e| e.into_inner()).clone(); let Ok((200, s)) = quick(&(base(0) + "/api/ps"), &[], None, 3) else { return }; let v: Value = serde_json::from_str(&s).unwrap_or(Value::Null); for m in v["models"].as_array().into_iter().flatten().filter_map(|m| m["name"].as_str()).filter(|m| *m == mine) { let _ = quick(&(base(0) + "/api/generate"), &[], Some(&json!({"model": m, "keep_alive": 0})), 20); } }
+/// Gets the AI. When an Ollama of the user works, the model goes there; otherwise everything goes into the folder of the program.
+/// `told` hears the step (0 the program, 1 the model) and the share.
+pub fn install(id: &str, stop: &AtomicBool, told: impl Fn(u8, f32)) -> Result<(), String> {
+    if !crate::own::there() { if let Ready::Yes(l) = ready(0) { if l.iter().any(|x| x == id) { return Ok(()); } told(1, 0.0); return pull_from(&base(0), id, stop, |x| told(1, x)); } } crate::own::set_up(id, stop, told)
 }
 
 /// Lets the AI on this computer look at a photo and guess the town: name, country, how sure (0 to 100), why. The photo goes only to this computer's own address.
@@ -128,8 +126,8 @@ pub fn see_place(jpeg: &[u8], taken: i64, stop: &AtomicBool) -> Result<(String, 
     let sees = |m: &String| matches!(quick(&(base(0) + "/api/show"), &[], Some(&json!({"model": m})), 15), Ok((200, s)) if serde_json::from_str::<Value>(&s).is_ok_and(|v| v["capabilities"].as_array().is_some_and(|c| c.iter().any(|x| x == "vision"))));
     let Some(m) = l.iter().take(6).find(|m| sees(m)) else { return Err(t("The AI on this computer cannot see pictures. The model qwen3.5 can.").into()) }; let d = crate::meta::date_parts(taken); let when = if taken != 0 { format!(" It was taken in month {} of {}.", d[1], d[0]) } else { String::new() };
     let q = format!("Where was this photo taken?{when} Look for signs, letters, buildings, landscape, plants, clothes and vehicles. Name the most likely town or city and its country. If the photo shows nothing that tells the place (only an animal, a plant or a face), give an empty city and sure 0. \"sure\" is a number from 0 to 100; be honest. Write \"why\" in one short sentence in {}.", lang::english_name());
-    let form = json!({"type": "object", "properties": {"city": {"type": "string"}, "country": {"type": "string", "description": "in English"}, "sure": {"type": "integer"}, "why": {"type": "string"}}, "required": ["city", "country", "sure", "why"]});
-    let mut b = json!({"model": m, "messages": [{"role": "user", "content": q, "images": [base64::engine::general_purpose::STANDARD.encode(jpeg)]}], "stream": false, "think": false, "format": form, "keep_alive": "10m", "options": {"num_ctx": 8192, "temperature": 0.1, "num_predict": 300}});
+    using(m); let form = json!({"type": "object", "properties": {"city": {"type": "string"}, "country": {"type": "string", "description": "in English"}, "sure": {"type": "integer"}, "why": {"type": "string"}}, "required": ["city", "country", "sure", "why"]});
+    let mut b = json!({"model": m, "messages": [{"role": "user", "content": q, "images": [base64::engine::general_purpose::STANDARD.encode(jpeg)]}], "stream": false, "think": false, "format": form, "keep_alive": "10m", "options": crate::own::options(json!({"num_ctx": 8192, "temperature": 0.1, "num_predict": 300}))});
     let url = base(0) + "/api/chat"; let mut r = send(&url, &[], Some(&b), 600, stop, |_| {})?; if r.0 == 400 && r.1.contains("think") { b.as_object_mut().unwrap().remove("think"); r = send(&url, &[], Some(&b), 600, stop, |_| {})?; } if r.0 != 200 { return Err(trouble(0, r.0, &r.1)); }
     let v: Value = serde_json::from_str(&r.1).unwrap_or(Value::Null); place_answer(v["message"]["content"].as_str().unwrap_or("")).ok_or_else(|| t("The AI could not tell the place from this photo.").to_string())
 }
@@ -176,6 +174,7 @@ fn rules(web: bool, short: bool) -> String {
 fn cut(s: &str, n: usize) -> String { if s.chars().count() <= n { s.into() } else { s.chars().take(n).collect::<String>() + " ..." } }
 /// Asks the AI. `talk` holds what was said before: (said by the user, text).
 pub fn ask(who: usize, model: &str, web: bool, talk: &[(bool, String)], act: Act, stop: &Arc<AtomicBool>, told: impl Fn(Step)) -> Result<Answer, String> {
+    if who == 0 { if crate::own::there() { crate::own::start()?; } using(model); }
     let k = if who == 0 { String::new() } else { key(SERVICES[who].id) }; // a model on this computer reads slowly: when a part of the guide fits, it gets only that part
      // a small model often forgets to look: what is on the screen, and news when somebody asks for news, are there from the start
     let photo = cut(&act("current_photo", &json!({})), 900); let mut news_pages = vec![]; let mut extra = format!("\nTHE PHOTO THAT THE USER SEES NOW\n{photo}\n"); let bird = photo.lines().find(|l| l.starts_with("bird: ")).and_then(|l| l.split("Latin: ").nth(1)).and_then(|l| l.split(')').next()).unwrap_or("").to_string(); let facts = cut(&chimve::hints(talk.last().map(|x| x.1.as_str()).unwrap_or(""), &bird), 5000); let about_vietnam = facts.contains("PLACE") || talk.last().is_some_and(|x| { let p = crate::know::plain(&x.1); ["where", "when", "o dau", "khi nao", "mua nao", "thang", "season", "month"].iter().any(|w| p.contains(w)) }); if !facts.is_empty() { extra += &format!("\nCALENDAR OF THE BIRDS OF VIETNAM (true facts, use them for where and when; do not add seasons or places of your own)\n{facts}\n"); }
@@ -188,8 +187,8 @@ pub fn ask(who: usize, model: &str, web: bool, talk: &[(bool, String)], act: Act
     let tongue = lang::english_name(); m.push(json!({"role": "user", "content": format!("INFORMATION FROM THE PROGRAM (not written by the user; use it only when it helps)\n{extra}\n\nQUESTION OF THE USER\n{}\n\n(Answer this question in at most {} words, in the language of the question. If that is unclear: {tongue}.)", cut(&ask_last, 5000), if who == 0 { 130 } else { 300 })})); let mut turned = false;
     for turn in 0..9 {
         told(Step::Think); let last = turn == 8 || again > 1 || t0.elapsed().as_secs() > 150; let mut b = json!({"model": model, "messages": m, "stream": false}); if use_tools { b["tools"] = tools(web); if last && who != 0 { b["tool_choice"] = json!("none"); } } if who == 3 { b["max_tokens"] = json!(3000); }
-        let url = if who == 0 { b["options"] = json!({"num_ctx": 8192, "temperature": 0.4, "num_predict": 700}); b["stream"] = json!(true); b["keep_alive"] = json!("30m"); if calm { b["think"] = json!(false); } if last { b.as_object_mut().unwrap().remove("tools"); } base(0) + "/api/chat" } else { base(who) + "/chat/completions" };
-        let mut sofar = String::new(); let (code, s) = send(&url, &auth(&k), Some(&b), if who == 0 { 600 } else { 120 }, stop, |l| if who == 0 { if let Ok(v) = serde_json::from_str::<Value>(l) { if let Some(x) = v["message"]["content"].as_str() { if !x.is_empty() { sofar += x; let y = words_only(&sofar); if !y.is_empty() && !y.starts_with(['{', '[', '<']) { told(Step::Words(y)); } } } } })?;
+        let url = if who == 0 { b["options"] = crate::own::options(json!({"num_ctx": 8192, "temperature": 0.4, "num_predict": 700})); b["stream"] = json!(true); b["keep_alive"] = json!("30m"); if calm { b["think"] = json!(false); } if last { b.as_object_mut().unwrap().remove("tools"); } base(0) + "/api/chat" } else { base(who) + "/chat/completions" };
+        let mut sofar = String::new(); let (code, s) = send(&url, &auth(&k), Some(&b), if who == 0 { 600 } else { 120 }, stop, |l| if who == 0 { if let Ok(v) = serde_json::from_str::<Value>(l) { if v["done"] == true { crate::own::felt(v["eval_count"].as_f64().unwrap_or(0.0), v["eval_duration"].as_f64().unwrap_or(0.0) / 1e9); } if let Some(x) = v["message"]["content"].as_str() { if !x.is_empty() { sofar += x; let y = words_only(&sofar); if !y.is_empty() && !y.starts_with(['{', '[', '<']) { told(Step::Words(y)); } } } } })?;
         if code != 200 { let l = s.to_lowercase(); if who == 0 && use_tools && l.contains("does not support tools") { use_tools = false; continue; } if who == 0 && calm && l.contains("think") { calm = false; continue; } return Err(trouble(who, code, &s)); }
         let bad = || t("The AI could not answer.").to_string(); let v: Value = if who == 0 { whole(&s).ok_or_else(bad)? } else { serde_json::from_str(&s).map_err(|_| bad())? }; let msg = if who == 0 { v } else { v["choices"][0]["message"].clone() };
         let mut calls: Vec<Value> = msg["tool_calls"].as_array().cloned().unwrap_or_default(); let mut msg = msg; let mut text = words_only(msg["content"].as_str().unwrap_or(""));
@@ -221,9 +220,9 @@ pub fn ask(who: usize, model: &str, web: bool, talk: &[(bool, String)], act: Act
     Err(t("The AI gave no answer. Please ask again in other words.").into())
 }
 /// Does somebody ask for news?
-fn about_news(q: &str) -> bool { let p = format!(" {} ", crate::know::plain(q).replace(|c: char| !c.is_alphanumeric(), " ")); [" news ", " tin tuc ", " tin moi ", " tin chim ", " ban tin ", " thoi su ", " noticias ", " nouvelles ", " nachrichten ", " notizie ", " what s new ", " what is new ", " co gi moi "].iter().any(|w| p.contains(w)) || (p.contains(" tin ") && (p.contains(" moi ") || p.contains(" chim "))) || ["新闻", "新聞", "ニュース", "뉴스", "новост"].iter().any(|w| q.contains(w)) }
+fn about_news(q: &str) -> bool { let p = format!(" {} ", crate::know::plain(q).replace(|c: char| !c.is_alphanumeric(), " ")); [" news ", " tin tuc ", " world news ", " tin the gioi ", " tin quoc te ", " tin moi ", " tin chim ", " ban tin ", " thoi su ", " noticias ", " nouvelles ", " nachrichten ", " notizie ", " what s new ", " what is new ", " co gi moi "].iter().any(|w| p.contains(w)) || (p.contains(" tin ") && (p.contains(" moi ") || p.contains(" chim "))) || ["新闻", "新聞", "ニュース", "뉴스", "новост"].iter().any(|w| q.contains(w)) }
 /// Loads the model and lets it read the rules before the first question, so that the first answer comes sooner.
-pub fn wake(model: &str, web: bool) { let _ = quick(&(base(0) + "/api/chat"), &[], Some(&json!({"model": model, "messages": [{"role": "system", "content": rules(web, true)}, {"role": "user", "content": "INFORMATION FROM THE PROGRAM"}], "tools": tools(web), "stream": false, "think": false, "keep_alive": "30m", "options": {"num_ctx": 8192, "num_predict": 1}})), 400); }
+pub fn wake(model: &str, web: bool) { using(model); let _ = quick(&(base(0) + "/api/chat"), &[], Some(&json!({"model": model, "messages": [{"role": "system", "content": rules(web, true)}, {"role": "user", "content": "INFORMATION FROM THE PROGRAM"}], "tools": tools(web), "stream": false, "think": false, "keep_alive": "30m", "options": crate::own::options(json!({"num_ctx": 8192, "num_predict": 1}))})), 400); }
 /// Where the models are at the moment: how much of them is on the graphics card.
 pub fn where_is() -> String { let Ok((200, s)) = quick(&(base(0) + "/api/ps"), &[], None, 5) else { return String::new() }; let v: Value = serde_json::from_str(&s).unwrap_or(Value::Null); v["models"].as_array().into_iter().flatten().map(|m| format!("{}: {:.1} GB, {:.0} % on the graphics card", m["name"].as_str().unwrap_or(""), m["size"].as_f64().unwrap_or(0.0) / 1e9, m["size_vram"].as_f64().unwrap_or(0.0) * 100.0 / m["size"].as_f64().unwrap_or(1.0).max(1.0))).collect::<Vec<_>>().join("; ") }
 fn strange_few(q: &str, a: &str) -> bool { let han = |s: &str| s.chars().filter(|c| ('\u{4e00}'..='\u{9fff}').contains(c)).count(); han(q) == 0 && (1..=5).contains(&han(a)) }
@@ -311,7 +310,7 @@ pub fn keep_key(id: &str, k: &str) -> Result<(), String> { let k: String = k.cha
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test] fn which_model_and_news() { assert_eq!(best(32.0, true), "qwen3.5:9b"); assert_eq!(best(16.0, false), "qwen3.5:4b"); assert_eq!(best(6.0, true), "qwen3.5:2b"); assert!(about_news("Có tin tức gì mới về chim?") && about_news("Any NEWS about birds?") && about_news("Có tin gì mới về chim?") && !about_news("Thông tin về ảnh này") && !about_news("What is a newt? new york")); }
+    #[test] fn which_model_and_news() { assert!(about_news("Có tin tức gì mới về chim?") && about_news("Any NEWS about birds?") && about_news("Có tin gì mới về chim?") && !about_news("Thông tin về ảnh này") && !about_news("What is a newt? new york")); }
     #[test] fn help_is_complete_and_found() {
         assert!(help().len() >= 20); assert!(help().iter().all(|h| h.q.iter().chain(&h.a).all(|s| s.len() > 5)));
         for (q, want) in [("how can i correct a wrong name?", "wrong"), ("sửa tên chim sai", "wrong"), ("where is my bird list", "list"), ("ảnh nét ở đâu", "sharp"), ("import from camera", "camera"), ("Chấm sao như thế nào", "stars"), ("what does the star * mean in vietnamese name", "Vietnamese")] { let l = look_up(q); assert!(l.iter().any(|h| h.q[0].contains(want)), "{q}: {:?}", l.iter().map(|h| h.q[0]).collect::<Vec<_>>()); }

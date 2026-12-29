@@ -10,12 +10,13 @@
 - Nút **Tên chim** ở menu chính (N): các tên hợp nhất, bấm một cái là sửa.
 - **Xem lại tên chim** (Q): lần lượt các ảnh chưa chắc, có ảnh mẫu của chim Việt Nam.
 - **Chia thư mục theo loài**, **danh sách chim** có ngày và nơi chụp, tìm theo tên chim.
-- **Trợ lý AI**, mở và đóng bằng nút ở mép phải (F8): cách dùng chương trình, hỏi về chim, thời tiết, hoặc bất cứ điều gì. Nó biết lịch của 764 loài chim Việt Nam và tin tức từ [Chim Về](https://chim-ve.pureeye.workers.dev/), kèm đường dẫn. Một cú bấm là có AI miễn phí ([Ollama](https://ollama.com)) hợp với máy. Cũng dùng được khóa riêng của Gemini, ChatGPT hoặc Claude.
+- **Tin tức** theo ngôn ngữ của chương trình: chim ở Việt Nam, chim trên thế giới và tin quốc tế.
+- **Trợ lý AI**, mở và đóng bằng nút ở mép phải (F8): cách dùng chương trình, hỏi về chim, thời tiết, hoặc bất cứ điều gì. Nó biết lịch của 764 loài chim Việt Nam và tin tức từ [Chim Về](https://chim-ve.pureeye.workers.dev/), kèm đường dẫn. Chương trình cho xem các mô hình AI và nói rõ mô hình nào chạy nhanh, chậm hay quá lớn so với máy của bạn; luôn chừa chỗ để mở ảnh RAW. Một cú bấm là AI miễn phí ([Ollama](https://ollama.com) và mô hình) nằm trong thư mục của chương trình, không cài gì vào Windows. Cũng dùng được khóa riêng của Gemini, ChatGPT hoặc Claude.
 - **Bản đồ ảnh** (M) nằm trong chương trình, không cần internet: ảnh có GPS hoặc có thành phố. Hoàng Sa và Trường Sa luôn có trên bản đồ.
 - **Thư mục thành phố**: kéo ảnh vào một thành phố. Không có gì bị sao chép; địa điểm ghi vào một tệp nhỏ `.xmp` cạnh ảnh. Các ảnh giống, chụp cùng lúc cũng được gắn, một cú bấm là hoàn lại.
 - **Thành phố nào?** (P) Gợi ý từ tên thư mục và ảnh chụp gần giờ đó. AI trên máy bạn cũng có thể xem ảnh; chỉ lưu khi bạn bấm chọn.
 - **Phim**: có sẵn [Memory Film Studio](https://github.com/PureEye108/memory-film-studio) với mười kiểu phim, nhạc miễn phí và bản đồ hành trình.
-- Đủ chức năng xem ảnh: chấm sao, kiểm tra nét, so sánh, ảnh RAW, chỉnh sửa, đổi định dạng, nhập ảnh từ máy ảnh. Làm từ [Pure Photo Viewer](https://github.com/PureEye108/pure-photo-viewer).
+- Đủ chức năng xem ảnh: chấm sao, kiểm tra nét, so sánh, ảnh RAW của mọi hãng máy ảnh (đã thử 220 tệp mẫu từ khoảng 190 máy), chỉnh sửa, đổi định dạng, nhập ảnh từ máy ảnh. Làm từ [Pure Photo Viewer](https://github.com/PureEye108/pure-photo-viewer).
 - Tên tiếng Việt có dấu sao (*) là do máy tự dịch, có thể sai; tên tiếng Anh luôn đứng bên cạnh.
 
 ![Ảnh trên bản đồ](docs/img/vi-map.webp)

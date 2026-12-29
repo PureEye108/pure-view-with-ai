@@ -1,6 +1,6 @@
 //! The website Chim Ve (birds of Vietnam) in the program: its calendar works without the internet, its news are fetched from there.
 use crate::{ai, know, lang, store};
-use serde_json::Value;
+use serde_json::{json, Value};
 use std::{collections::HashMap, sync::OnceLock};
 pub const SITE: &str = "https://chim-ve.pureeye.workers.dev/";
 
@@ -89,28 +89,52 @@ pub fn link(part: &str) -> (String, String) { let v = lang::is_vi(); (format!("C
 
 // ---------- news ----------
 #[derive(Clone, Debug, PartialEq)]
-pub struct News { pub title: String, pub url: String, pub day: String, pub from: String, /// 0 Vietnam, 1 the world, 2 research
-    pub kind: u8 }
+pub struct News { pub title: String, pub url: String, pub day: String, pub from: String, /// 0 Vietnam, 1 the world, 2 research, 3 news of every kind from all countries
+    pub kind: u8, /// the title is English although the program speaks another language
+    pub english: bool }
 #[derive(Clone, Debug, Default)]
 pub struct Paper { pub news: Vec<News>, /// first birds of the season: (day, bird, province or empty)
     pub first: Vec<(String, String, String)> }
-fn read(s: &str) -> Option<Paper> {
+/// Language | country | words for a search of bird news | Vietnam. An empty country: there is no edition, English is taken.
+const FEEDS: &str = include_str!("../assets/news.txt");
+struct Feed { code: &'static str, tongue: &'static str, land: &'static str, id: &'static str, words: &'static str, vietnam: &'static str, /// words of which one must stand in a title about Vietnam
+    birds: &'static str }
+fn feed(code: &str) -> Feed { let l = FEEDS.lines().find(|l| l.split('|').next() == Some(code)).or(FEEDS.lines().next()).unwrap_or(""); let mut p = l.split('|'); let mut n = || p.next().unwrap_or(""); Feed { code: n(), tongue: n(), land: n(), id: n(), words: n(), vietnam: n(), birds: n() } }
+fn plain_text(s: &str) -> String { let s = s.trim(); let s = s.strip_prefix("<![CDATA[").and_then(|x| x.strip_suffix("]]>")).unwrap_or(s); let mut o = s.to_string(); for (a, b) in [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"), ("&apos;", "'"), ("&nbsp;", " "), ("&amp;", "&")] { o = o.replace(a, b); } o.chars().filter(|c| !c.is_control()).take(300).collect::<String>().trim().into() }
+/// The list of articles in an RSS file.
+fn rss(s: &str, kind: u8, english: bool) -> Vec<News> {
+    let mut v: Vec<News> = vec![]; for i in s.split("<item>").skip(1).take(100) { let get = |n: &str| i.find(&format!("<{n}")).and_then(|a| { let b = a + i[a..].find('>')? + 1; Some(plain_text(&i[b..b + i[b..].find(&format!("</{n}>"))?])) }).unwrap_or_default(); let (mut title, url, from) = (get("title"), get("link"), get("source")); if let Some(x) = title.strip_suffix(&format!(" - {from}")) { title = x.trim().into(); } if title.is_empty() || !url.starts_with("https://") { continue; } let day = chrono::DateTime::parse_from_rfc2822(&get("pubDate")).map(|d| d.format("%Y-%m-%d").to_string()).unwrap_or_default(); if !v.iter().any(|x| x.title == title) { v.push(News { title, url, day, from, kind, english }); } } v
+}
+/// `code`: the language of the program. The lists of Chim Ve are Vietnamese (Vietnam) and English (world, research).
+fn read(s: &str, code: &str) -> Option<Paper> {
     let v: Value = serde_json::from_str(s).ok()?; v["news"].as_array()?; let b = book(); let mut p = Paper::default(); let t = |x: &Value| x.as_str().unwrap_or("").trim().chars().filter(|c| !c.is_control()).take(300).collect::<String>();
-    for (k, n) in [("news", 0u8), ("gnews", 1), ("sci", 2)] { for x in v[k].as_array().into_iter().flatten().take(30) { let u = t(&x["u"]); if u.starts_with("https://") || u.starts_with("http://") { p.news.push(News { title: t(&x["t"]), url: u, day: t(&x["d"]).chars().take(10).collect(), from: t(&x["s"]), kind: n }); } } }
-    p.news.sort_by(|a, b| b.day.cmp(&a.day)); for x in v["log"].as_array().into_iter().flatten() { let k = t(&x["k"]); let k = b.same.get(&k).unwrap_or(&k); if let Some(i) = b.birds.iter().find(|i| i.key == *k) { p.first.push((t(&x["d"]), format!("{} ({})", i.en, i.vi), if i.rare { String::new() } else { t(&x["p"]) })); } } p.first.sort_by(|a, b| b.0.cmp(&a.0)); Some(p)
+    for (k, n, tongue) in [("news", 0u8, "vi"), ("gnews", 1, "en"), ("sci", 2, "")] { if !tongue.is_empty() && tongue != code { continue; } for x in v[k].as_array().into_iter().flatten().take(30) { let u = t(&x["u"]); if u.starts_with("https://") || u.starts_with("http://") { p.news.push(News { title: t(&x["t"]), url: u, day: t(&x["d"]).chars().take(10).collect(), from: t(&x["s"]), kind: n, english: n == 2 && code != "en" }); } } }
+    for x in v["log"].as_array().into_iter().flatten() { let k = t(&x["k"]); let k = b.same.get(&k).unwrap_or(&k); if let Some(i) = b.birds.iter().find(|i| i.key == *k) { p.first.push((t(&x["d"]), if code == "vi" && !i.vi.is_empty() { format!("{} ({})", i.vi, i.en) } else if code == "en" { i.en.clone() } else { lang::living(&i.sci).map(|x| format!("{x} ({})", i.en)).unwrap_or_else(|| i.en.clone()) }, if i.rare { String::new() } else { t(&x["p"]) })); } } p.first.sort_by(|a, b| b.0.cmp(&a.0)); Some(p)
 }
-/// The news, at most three hours old. Without the internet the last ones that were read.
+fn code() -> &'static str { lang::LIST.get(lang::number()).map(|l| l[0]).unwrap_or("en") }
+/// The news in the language of the program, at most three hours old. Without the internet the last ones that were read.
+/// Birds: the website Chim Ve and a search at Google News; all other news: the page "World" of Google News in that language.
 pub fn news(again: bool) -> Result<Paper, String> {
-    let f = store::data_dir().join("news.json"); let age = std::fs::metadata(&f).and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).map(|d| d.as_secs()).unwrap_or(u64::MAX); let old = || std::fs::read_to_string(&f).ok().and_then(|s| read(&s));
-    if age < if again { 60 } else { 10_800 } { if let Some(p) = old() { return Ok(p); } }
-    let base = std::env::var("PVAI_NEWS").unwrap_or_else(|_| SITE.into()); match ai::quick(&format!("{base}api/state"), &[], None, 25) { Ok((200, s)) => match read(&s) { Some(p) => { let _ = std::fs::write(&f, &s); Ok(p) } None => old().ok_or_else(|| "bad answer".into()) }, Ok((c, _)) => old().ok_or(format!("the website says {c}")), Err(e) => old().ok_or(e) }
+    let code = code(); let f = store::data_dir().join("news2.json"); let age = std::fs::metadata(&f).and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).map(|d| d.as_secs()).unwrap_or(u64::MAX);
+    let kept: Option<Value> = std::fs::read_to_string(&f).ok().and_then(|s| serde_json::from_str::<Value>(&s).ok()).filter(|v| v["code"] == code); let make = |v: &Value| { let s = |x: &Value| x.as_str().unwrap_or("").to_string(); let mut p = read(&s(&v["site"]), code).unwrap_or_default(); for (n, k) in [(0usize, 0u8), (1, 1), (2, 3)] { let l = rss(&s(&v["rss"][n]), k, v["other"][n] == true); let l: Vec<News> = if n == 0 && code != "vi" { let d = feed(if v["other"][n] == true { "en" } else { code }); let w = know::plain(d.vietnam); l.into_iter().filter(|x| { let t = format!(" {} ", know::plain(&x.title)); (t.contains(&w) || know::plain(&x.from).contains("vietnam") || t.contains("vietnam")) && d.birds.split(',').any(|b| !b.is_empty() && t.contains(&know::plain(b))) }).collect() } else { l }; let have: Vec<String> = p.news.iter().map(|x| x.title.clone()).collect(); p.news.extend(l.into_iter().filter(|x| !have.contains(&x.title)).take(if k == 3 { 30 } else { 25 })); } p.news.sort_by(|a, b| b.day.cmp(&a.day)); p };
+    if age < if again { 60 } else { 10_800 } { if let Some(v) = &kept { return Ok(make(v)); } }
+    let base = std::env::var("PVAI_NEWS").unwrap_or_else(|_| SITE.into()); let google = std::env::var("PVAI_RSS").unwrap_or_else(|_| "https://news.google.com/rss/".into());
+    // the page of the world leads on to another address, and only here curl may follow
+    let far = |u: String| { let mut c = crate::fetch::curl(); c.args(["-q", "-sL", "--fail", "--proto", "=http,https", "--proto-redir", "=https", "--max-redirs", "4", "--max-time", "25", "--max-filesize", "4000000"]); if cfg!(windows) { c.arg("--ssl-revoke-best-effort"); } c.arg(&u).stdin(std::process::Stdio::null()).stderr(std::process::Stdio::null()); ai::hide(&mut c); c.output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).ok_or(()) };
+    let get = |u: String| match ai::quick(&u, &[], None, 25) { Ok((200, s)) => Ok(s), Ok((c, _)) => Err(format!("the website says {c}")), Err(e) => Err(e) };
+    // Vietnam and birds, birds everywhere, the world; where the language has nothing, English
+    let one = |n: usize| { let mut last = String::new(); for (i, c) in [code, "en"].iter().enumerate() { let d = feed(c); if i == 1 && (code == "en" || (n == 0 && code == "vi")) { break; } if i == 0 && (d.code != code || d.land.is_empty()) { continue; } let place = format!("hl={}&gl={}&ceid={}", d.tongue, d.land, d.id); let q = |s: String| s.bytes().map(|b| if b.is_ascii_alphanumeric() { (b as char).to_string() } else { format!("%{b:02X}") }).collect::<String>(); if let Ok(s) = far(match n { 0 => format!("{google}search?q={}&{place}", q(format!("{} ({}) when:180d", d.vietnam, d.words))), 1 => format!("{google}search?q={}&{place}", q(format!("({}) when:45d", d.words))), _ => format!("{google}headlines/section/topic/WORLD?{place}") }) { let k = rss(&s, 0, false).len(); if k >= if n == 0 { 1 } else { 3 } || i == 1 { return (s, i == 1); } last = s; } } (last, false) };
+    let (site, l) = std::thread::scope(|t| { let h: Vec<_> = (0..3).map(|n| t.spawn(move || one(n))).collect(); (get(format!("{base}api/state")), h.into_iter().map(|h| h.join().unwrap_or_default()).collect::<Vec<_>>()) });
+    if l.iter().all(|x| x.0.is_empty()) && site.is_err() { return kept.map(|v| make(&v)).ok_or(site.unwrap_err()); }
+    let v = json!({"code": code, "site": site.unwrap_or_else(|_| kept.as_ref().and_then(|k| k["site"].as_str()).unwrap_or("").into()), "rss": l.iter().map(|x| &x.0).collect::<Vec<_>>(), "other": l.iter().map(|x| x.1).collect::<Vec<_>>()}); let p = make(&v); if p.news.is_empty() { return Err(t_no()); } let _ = std::fs::write(&f, v.to_string()); Ok(p)
 }
+fn t_no() -> String { lang::t("No connection to the internet, or the service does not answer.").into() }
 /// For the AI: the newest first, those that fit the words at the top.
 pub fn tell(p: &Paper, about: &str) -> (String, Vec<(String, String)>) {
     let q = know::plain(about); let words: Vec<&str> = q.split_whitespace().filter(|w| w.len() > 2 && !["news", "new", "bird", "birds", "chim", "tin", "tuc", "moi", "vietnam", "viet", "nam", "the", "about", "latest", "world"].contains(w)).collect(); let fit = |n: &News| words.iter().filter(|w| know::plain(&n.title).contains(**w)).count();
     let mut l: Vec<&News> = p.news.iter().collect(); l.sort_by(|a, b| fit(b).cmp(&fit(a))); // the same story from five newspapers is told once
-    let bag = |n: &News| know::plain(&n.title).split(|c: char| !c.is_alphanumeric()).filter(|w| w.len() > 1).map(|w| w.to_string()).collect::<std::collections::HashSet<_>>(); let some = |k: u8, n: usize| { let mut o: Vec<&News> = vec![]; for x in l.iter().filter(|x| x.kind == k) { let a = bag(x); if o.len() < n && !o.iter().any(|y| { let b = bag(y); a.intersection(&b).count() * 2 >= a.len().min(b.len()).max(1) }) { o.push(x); } } o }; let (a, b, c) = (some(0, 6), some(1, 5), some(2, 3)); let vi = lang::is_vi(); let pages: Vec<&News> = if vi { a.iter().chain(&b) } else { b.iter().chain(&a) }.chain(&c).copied().collect(); let show = |v: &[&News]| v.iter().map(|x| format!("[{}] {} | {} | {}", pages.iter().position(|y| y == x).unwrap_or(0) + 1, x.day, x.title, x.from)).collect::<Vec<_>>().join("\n");
-    let mut o = format!("NEWS ABOUT BIRDS IN VIETNAM ([number] day | title | newspaper)\n{}\nBIRDS IN THE WORLD\n{}\nRESEARCH\n{}\nFIRST BIRDS OF THIS SEASON IN VIETNAM\n", show(&a), show(&b), show(&c)); for x in p.first.iter().take(8) { o += &format!("- {} {}{}\n", x.0, x.1, if x.2.is_empty() { String::new() } else { format!(", {}", x.2) }); }
+    let bag = |n: &News| know::plain(&n.title).split(|c: char| !c.is_alphanumeric()).filter(|w| w.len() > 1).map(|w| w.to_string()).collect::<std::collections::HashSet<_>>(); let some = |k: u8, n: usize| { let mut o: Vec<&News> = vec![]; for x in l.iter().filter(|x| x.kind == k) { let a = bag(x); if o.len() < n && !o.iter().any(|y| { let b = bag(y); a.intersection(&b).count() * 2 >= a.len().min(b.len()).max(1) }) { o.push(x); } } o }; let (a, b, c) = (some(0, 6), some(1, 5), some(2, 3)); let d = some(3, 8); let vi = lang::is_vi(); let pages: Vec<&News> = if vi { a.iter().chain(&b) } else { b.iter().chain(&a) }.chain(&d).chain(&c).copied().collect(); let show = |v: &[&News]| v.iter().map(|x| format!("[{}] {} | {} | {}", pages.iter().position(|y| y == x).unwrap_or(0) + 1, x.day, x.title, x.from)).collect::<Vec<_>>().join("\n");
+    let mut o = format!("NEWS ABOUT BIRDS IN VIETNAM ([number] day | title | newspaper)\n{}\nBIRDS IN THE WORLD\n{}\nRESEARCH\n{}\nINTERNATIONAL NEWS, NOT ABOUT BIRDS (only when the user asks for world news)\n{}\nFIRST BIRDS OF THIS SEASON IN VIETNAM\n", show(&a), show(&b), show(&c), show(&d)); for x in p.first.iter().take(8) { o += &format!("- {} {}{}\n", x.0, x.1, if x.2.is_empty() { String::new() } else { format!(", {}", x.2) }); }
     o += "Tell the user four or five different ones (Vietnam first when he writes in Vietnamese), each on its own line in one full sentence in his language, with the day and the newspaper. Then one line about the first birds of the season. Say only what the titles say. The program shows buttons to the pages under your answer, so do not write addresses."; (o, pages.into_iter().map(|x| (x.title.clone(), x.url.clone())).collect())
 }
 #[cfg(test)]
@@ -122,5 +146,10 @@ mod tests { use super::*;
         let s = hints("Tháng 1 ở Đà Nẵng có chim gì?", ""); assert!(s.contains("PLACE") && s.contains("in January"), "{s}"); let s = hints("Where can I see it?", "Chrysococcyx xanthorhynchus"); assert!(s.contains("Violet Cuckoo"), "{s}"); let s = hints("When does the Black-faced Spoonbill come?", ""); assert!(s.contains("winter visitor") && s.contains("threatened"), "{s}"); assert!(hints("How do I start?", "").is_empty() && hints("What is the capital of France in May?", "").is_empty());
     }
     #[test] fn names_are_put_right() { let s = right_names("•  Sơn Trà: Nơi này có nhiều loài như Chim sẻ chân nâu (Yellow-browed Warbler), Chim đuôi nhỏ xám (Grey Wagtail), và Cắt lớn (Peregrine Falcon). Hội An (gần biển) có Nhạn bụng trắng (Barn Swallow)."); assert!(s.contains("như Chích mày lớn (Yellow-browed Warbler), ") && !s.contains("đuôi nhỏ") && s.contains("Cắt lớn (Peregrine Falcon)") && s.contains("Hội An (gần biển) có Nhạn bụng trắng (Barn Swallow)."), "{s}"); assert_eq!(right_names("no names here (x"), "no names here (x"); }
-    #[test] fn paper() { let p = read(r#"{"news":[{"t":"Sếu đầu đỏ","u":"https://a.vn/1","d":"2026-12-24","s":"Báo"},{"t":"x","u":"javascript:1","d":"","s":""}],"gnews":[{"t":"Stork","u":"https://b.com","d":"2026-12-25","s":"B"}],"log":[{"k":"2493095","d":"2026-10-01","p":"Hà Nội"}]}"#).unwrap(); assert_eq!(p.news.len(), 2); assert_eq!(p.first.len(), 1); let (s, l) = tell(&p, "sếu"); assert!(s.contains("Sếu đầu đỏ") && s.contains("Yellow-browed") && l.len() == 2); assert!(read("<html>").is_none()); }
+    #[test] fn paper() { let p = read(r#"{"news":[{"t":"Sếu đầu đỏ","u":"https://a.vn/1","d":"2026-12-24","s":"Báo"},{"t":"x","u":"javascript:1","d":"","s":""}],"gnews":[{"t":"Stork","u":"https://b.com","d":"2026-12-25","s":"B"}],"log":[{"k":"2493095","d":"2026-10-01","p":"Hà Nội"}]}"#, "vi").unwrap(); assert_eq!(p.news.len(), 1); assert_eq!(p.first.len(), 1); let (s, l) = tell(&p, "sếu"); assert!(s.contains("Sếu đầu đỏ") && s.contains("Yellow-browed") && l.len() == 1); assert!(read("<html>", "en").is_none()); }
+    #[test] fn every_language_has_news() {
+        for l in lang::LIST.iter() { assert_eq!(feed(l[0]).code, l[0], "assets/news.txt has no line for {}", l[2]); }
+        let v = rss("<rss><title>x</title><item><title>Cranes &amp; storks - The Daily</title><link>https://a.b/1?x=1&amp;y=2</link><pubDate>Wed, 23 Dec 2026 09:00:00 GMT</pubDate><source url=\"https://a.b\">The Daily</source></item><item><title>bad</title><link>javascript:1</link></item><item><tit", 1, false);
+        assert_eq!(v, vec![News { title: "Cranes & storks".into(), url: "https://a.b/1?x=1&y=2".into(), day: "2026-12-23".into(), from: "The Daily".into(), kind: 1, english: false }]);
+    }
 }

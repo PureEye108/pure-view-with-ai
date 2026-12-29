@@ -18,7 +18,7 @@
   ],
   "s3": [
    "Ask the AI helper",
-   "The AI button at the right edge opens and closes it. Ask how to use the program, which birds come to Da Nang in January, or if it will rain tomorrow. It reads the news and the bird calendar of the website Chim Về and gives you the links. One click gets the free AI for your computer (Ollama, about 4 to 8 GB). Without a good graphics card an answer takes one to two minutes. Your own key for Gemini, ChatGPT or Claude works too."
+   "The AI button at the right edge opens and closes it. Ask how to use the program, which birds come to Da Nang in January, or if it will rain tomorrow. It reads the news and the bird calendar of the website Chim Về and gives you the links. The program suggests a free AI that fits your computer and keeps room for RAW photos; one click puts it into the program’s own folder (about 3 to 7 GB). Without a good graphics card an answer takes one to two minutes. Your own key for Gemini, ChatGPT or Claude works too."
   ],
   "h": "Good to know",
   "k": [
@@ -95,7 +95,7 @@
   ],
   "s3": [
    "Hỏi trợ lý AI",
-   "Nút AI ở mép phải để mở và đóng. Hãy hỏi cách dùng chương trình, tháng 1 ở Đà Nẵng có chim gì, hoặc mai có mưa không. Trợ lý đọc tin tức và lịch chim của trang web Chim Về rồi đưa bạn đường dẫn. Một cú bấm là tải AI miễn phí về máy (Ollama, khoảng 4 đến 8 GB). Máy không có card đồ họa tốt thì mỗi câu trả lời mất một đến hai phút. Bạn cũng có thể dùng khóa riêng của Gemini, ChatGPT hoặc Claude."
+   "Nút AI ở mép phải để mở và đóng. Hãy hỏi cách dùng chương trình, tháng 1 ở Đà Nẵng có chim gì, hoặc mai có mưa không. Trợ lý đọc tin tức và lịch chim của trang web Chim Về rồi đưa bạn đường dẫn. Chương trình gợi ý AI miễn phí hợp với máy của bạn và chừa chỗ cho ảnh RAW; một cú bấm là tải vào chính thư mục của chương trình (khoảng 3 đến 7 GB). Máy không có card đồ họa tốt thì mỗi câu trả lời mất một đến hai phút. Bạn cũng có thể dùng khóa riêng của Gemini, ChatGPT hoặc Claude."
   ],
   "h": "Nên biết",
   "k": [
@@ -172,7 +172,7 @@
   ],
   "s3": [
    "Pregunta al asistente de IA",
-   "El botón AI del borde derecho lo abre y lo cierra. Pregunta cómo usar el programa, qué aves hay en Da Nang en enero o si lloverá mañana. Lee las noticias y el calendario de aves de la web Chim Về y te da los enlaces. Un clic instala la IA gratuita en tu ordenador (Ollama, unos 4 a 8 GB). Sin una buena tarjeta gráfica, cada respuesta tarda uno o dos minutos. También puedes usar tu propia clave de Gemini, ChatGPT o Claude."
+   "El botón AI del borde derecho lo abre y lo cierra. Pregunta cómo usar el programa, qué aves hay en Da Nang en enero o si lloverá mañana. Lee las noticias y el calendario de aves de la web Chim Về y te da los enlaces. El programa sugiere una IA gratuita adecuada para tu ordenador y deja sitio para las fotos RAW; un clic la guarda en la carpeta del propio programa (unos 3 a 7 GB). Sin una buena tarjeta gráfica, cada respuesta tarda uno o dos minutos. También puedes usar tu propia clave de Gemini, ChatGPT o Claude."
   ],
   "h": "Conviene saber",
   "k": [
@@ -249,7 +249,7 @@
   ],
   "s3": [
    "问问 AI 助手",
-   "点右侧的 AI 按钮即可打开或关闭。可以问怎么用这个软件、一月在岘港能看到什么鸟、明天会不会下雨。它会读取 Chim Về 网站的新闻和鸟类日历，并给出链接。点一下就能在电脑上装好免费的 AI（Ollama，约 4 到 8 GB）。没有好的显卡时，每个回答需要一到两分钟。也可以使用你自己的 Gemini、ChatGPT 或 Claude 密钥。"
+   "点右侧的 AI 按钮即可打开或关闭。可以问怎么用这个软件、一月在岘港能看到什么鸟、明天会不会下雨。它会读取 Chim Về 网站的新闻和鸟类日历，并给出链接。软件会推荐适合你电脑的免费 AI，并为 RAW 照片留出空间；点一下就下载到软件自己的文件夹（约 3 到 7 GB）。没有好的显卡时，每个回答需要一到两分钟。也可以使用你自己的 Gemini、ChatGPT 或 Claude 密钥。"
   ],
   "h": "需要知道的",
   "k": [

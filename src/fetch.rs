@@ -38,6 +38,7 @@ fn quiet(mut c: Command) -> std::io::Result<Child> {
     #[cfg(windows)] { use std::os::windows::process::CommandExt; c.creation_flags(0x0800_0000); }
     c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn()
 }
+pub fn curl() -> Command { let own = std::env::var_os("SystemRoot").map(|d| PathBuf::from(d).join("System32").join("curl.exe")).filter(|p| cfg!(windows) && p.is_file()); Command::new(own.unwrap_or_else(|| "curl".into())) }
 /// curl is a part of Windows (since 2018) and macOS; Linux has curl or wget.
 pub fn load(url: &str, to: &Path) -> std::io::Result<Child> {
     let sys = std::env::var_os("SystemRoot").map(|d| PathBuf::from(d).join("System32").join("curl.exe")).filter(|p| cfg!(windows) && p.is_file()); let mut c = Command::new(sys.unwrap_or_else(|| "curl".into()));
@@ -61,7 +62,7 @@ fn get(i: &Item, dir: &Path) -> Result<bool, String> {
     std::fs::rename(&part, dir.join(i.name)).map_err(|e| e.to_string())?; Ok(true)
 }
 fn set_share(s: f32) { NOW.lock().unwrap_or_else(|e| e.into_inner()).0 = State::Loading(s.min(1.0)); }
-fn sum(p: &Path) -> std::io::Result<String> { use sha2::Digest; let mut f = std::fs::File::open(p)?; let mut h = sha2::Sha256::new(); let mut b = vec![0u8; 1 << 20]; loop { let n = f.read(&mut b)?; if n == 0 { break; } h.update(&b[..n]); } Ok(h.finalize().iter().map(|x| format!("{x:02x}")).collect()) }
+pub fn sum(p: &Path) -> std::io::Result<String> { use sha2::Digest; let mut f = std::fs::File::open(p)?; let mut h = sha2::Sha256::new(); let mut b = vec![0u8; 1 << 20]; loop { let n = f.read(&mut b)?; if n == 0 { break; } h.update(&b[..n]); } Ok(h.finalize().iter().map(|x| format!("{x:02x}")).collect()) }
 
 #[cfg(test)] mod tests {
     use super::*;

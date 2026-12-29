@@ -92,3 +92,27 @@ impl<'a> Raw<'a> {
     }
 }
 impl Drop for Raw<'_> { fn drop(&mut self) { unsafe { ppv_close(self.h) } } }
+
+/// The second reader (rawler), for what LibRaw leaves out: DNG files packed as JPEG, JPEG XL or Deflate. Gives sRGB, not turned.
+pub fn second(d: &[u8]) -> Result<(usize, usize, Vec<u8>), String> {
+    use rawler::imgop::develop::RawDevelop; let go = || -> Result<(usize, usize, Vec<u8>), String> { let s = rawler::rawsource::RawSource::new_from_slice(d); let r = rawler::decode(&s, &Default::default()).map_err(|e| e.to_string())?; let i = RawDevelop::default().develop_intermediate(&r).map_err(|e| e.to_string())?.to_dynamic_image().ok_or("no picture")?.into_rgb8(); Ok((i.width() as usize, i.height() as usize, i.into_raw())) };
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(go)).unwrap_or_else(|_| Err("the second reader stopped".into()))
+}
+
+/// Small action cameras and drones write the bare numbers of the sensor without a word about them. The length of the file tells which camera it was.
+/// Bytes, width, height, bits (10 and 12: packed, the low part first), where red is in the first square (0 to 3).
+const BARE: &[(usize, usize, usize, u8, usize)] = &[(18_325_296, 4024, 3036, 12, 0) /* SJCAM SJ6 */, (17_496_000, 4320, 3240, 10, 0) /* Xiro Xplorer V */, (16_588_800, 3840, 2160, 16, 0) /* Paralenz */, (15_335_424, 4608, 3328, 8, 1) /* I'm Back 35 */];
+pub fn bare(d: &[u8]) -> Option<(usize, usize, Vec<u8>)> {
+    let &(_, w, h, bits, red) = BARE.iter().find(|b| b.0 == d.len())?;
+    let v: Vec<u16> = match bits { 8 => d.iter().map(|b| *b as u16).collect(), 16 => d.chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]])).collect(),
+        12 => d.chunks_exact(3).flat_map(|b| { let b = [b[0] as u16, b[1] as u16, b[2] as u16]; [b[0] | (b[1] & 15) << 8, b[1] >> 4 | b[2] << 4] }).collect(),
+        _ => d.chunks_exact(5).flat_map(|b| { let b = [b[0] as u16, b[1] as u16, b[2] as u16, b[3] as u16, b[4] as u16]; [b[0] | (b[1] & 3) << 8, b[1] >> 2 | (b[2] & 15) << 6, b[2] >> 4 | (b[3] & 63) << 4, b[3] >> 6 | b[4] << 2] }).collect() };
+    let colour = |x: usize, y: usize| match ((x ^ red) & 1, (y ^ red >> 1) & 1) { (0, 0) => 0, (1, 1) => 2, _ => 1 };
+    // the darkest and the average of every colour: black, and a white balance for want of anything better
+    let mut seen = [vec![], vec![], vec![]]; for y in (0..h).step_by(7) { for x in (0..w).step_by(5) { seen[colour(x, y)].push(v[y * w + x]); } }
+    let (mut low, mut gain) = ([0f32; 3], [1f32; 3]); let top = seen.iter_mut().map(|s| { s.sort_unstable(); s[s.len() * 998 / 1000] as f32 }).fold(1.0, f32::max); for (k, s) in seen.iter().enumerate() { low[k] = s[s.len() / 200] as f32; let m = s.iter().map(|x| *x as f32).sum::<f32>() / s.len() as f32 - low[k]; gain[k] = 1.0 / m.max(1.0); } let g = gain[1]; let light = (0.20 / (1.0 / g) * (top - low[1])).clamp(1.0, 4.0); for x in &mut gain { *x = (*x / g).clamp(0.4, 3.5) * light; }
+    let mut out = vec![0u8; w * h * 3]; use rayon::prelude::*;
+    out.par_chunks_exact_mut(w * 3).enumerate().for_each(|(y, row)| for x in 0..w { let (mut s, mut n) = ([0f32; 3], [0f32; 3]); for b in y.saturating_sub(1)..(y + 2).min(h) { for a in x.saturating_sub(1)..(x + 2).min(w) { let k = colour(a, b); let f = if (a, b) == (x, y) { 1000.0 } else if a == x || b == y { 2.0 } else { 1.0 }; s[k] += v[b * w + a] as f32 * f; n[k] += f; } } for k in 0..3 { let z = ((s[k] / n[k].max(1.0) - low[k]) * gain[k] / (top - low[k]).max(1.0)).clamp(0.0, 1.0); row[x * 3 + k] = (z.powf(1.0 / 2.2) * 255.0) as u8; } });
+    Some((w, h, out))
+}
+#[cfg(test)] mod tests { #[test] fn bare_files() { let n = 15_335_424; let d: Vec<u8> = (0..n).map(|i| if (i / 4608) % 2 == 0 && i % 2 == 1 { 200 } else { 60 }).collect(); let (w, h, v) = super::bare(&d).unwrap(); assert_eq!((w, h, v.len()), (4608, 3328, n * 3)); assert!(super::bare(&d[1..]).is_none()); } }

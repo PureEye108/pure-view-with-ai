@@ -2,7 +2,7 @@
 use crate::{meta, raw};
 use std::{fs::File, path::Path};
 
-pub const RAW: &[&str] = &["nef", "nrw", "cr2", "cr3", "crw", "arw", "sr2", "srf", "raf", "rw2", "rwl", "orf", "pef", "dng", "srw", "x3f", "3fr", "fff", "iiq", "erf", "kdc", "dcr", "mrw", "mef", "mos", "gpr", "raw"];
+pub const RAW: &[&str] = &["nef", "nrw", "cr2", "cr3", "crw", "arw", "sr2", "srf", "raf", "rw2", "rwl", "orf", "pef", "dng", "srw", "x3f", "3fr", "fff", "iiq", "erf", "kdc", "dcr", "mrw", "mef", "mos", "gpr", "raw", "ori", "arq", "ari", "cap", "eip", "bay", "bmq", "cs1", "dc2", "drf", "dsc", "k25", "kc2", "mdc", "ptx", "pxn", "qtk", "rdc", "rwz", "sti", "cine", "ia", "obm", "srx"];
 pub const PLAIN: &[&str] = &["jpg", "jpeg", "jpe", "jfif", "png", "apng", "gif", "webp", "tif", "tiff", "bmp", "dib", "ico", "cur", "tga", "ppm", "pgm", "pbm", "pnm", "hdr", "exr", "qoi", "dds", "heic", "heif", "hif", "avif", "jxl", "svg", "svgz", "psd"];
 
 pub fn ext(p: &Path) -> String { p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default() }
@@ -90,8 +90,13 @@ pub fn open_bytes(d: &[u8], ext: &str, want: usize, develop: bool) -> Result<Sho
     if d.starts_with(&[0xff, 0x0a]) || d.starts_with(&[0, 0, 0, 0x0c, b'J', b'X', b'L', b' ']) { return jxl(d); }
     if d.starts_with(b"8BPS") { return psd(d); }
     if RAW.contains(&ext) {
-        match raw_file(d, want, develop) { Ok(s) => return Ok(s), Err(e) => return image_crate(d, ext).or_else(|_| rescue(d, want)).map_err(|_| e) }
+        match raw_file(d, want, develop) { Ok(s) => return Ok(s), Err(e) => {
+            // a RAW file that LibRaw does not know: the large picture inside is better than numbers without the colours of the camera
+            let inside = rescue(d, want).ok().filter(|s| s.full.0.max(s.full.1) >= 1400 && ext != "raw"); if let Some(s) = inside { return Ok(s); } if let Some((w, h, v)) = raw::bare(d) { return Ok(Shot { developed: true, ..shot(Pic::from_rgb(w, h, &v)) }); }
+            if let Ok((w, h, v)) = raw::second(d) { return Ok(Shot { developed: true, ..shot(Pic::from_rgb(w, h, &v)) }); } return image_crate(d, ext).or_else(|_| rescue(d, want)).map_err(|_| e) } }
     }
+    // the first Canon, Kodak, Phase One and Leaf cameras called their RAW files .tif: as a normal picture they show only a stamp
+    if matches!(ext, "tif" | "tiff") && d.len() > 1_000_000 { let small = image_crate(d, ext); if small.as_ref().map(|s| s.full.0.max(s.full.1) < 700).unwrap_or(true) { if let Ok(s) = raw_file(d, want, develop) { return Ok(s); } } return small; }
     if ext == "svg" || ext == "svgz" { return svg(d, want); }
     image_crate(d, ext)
 }
@@ -124,7 +129,7 @@ fn raw_file(d: &[u8], want: usize, develop: bool) -> Result<Shot, String> {
         let small = preview(400).ok();
         match r.develop(want > 0 && want * 2 <= full.0.max(full.1)) {
             Ok((w, h, v)) => { let mut pic = Pic::from_rgb(w, h, &v); if let Some(s) = small { match_tone(&mut pic, &s); } return Ok(Shot { pic, full, frames: vec![], developed: true }); }
-            Err(e) => { if small.is_none() { return Err(e); } return raw_file(d, want, false); }
+            Err(e) => { if let Ok((w, h, v)) = raw::second(d) { let mut pic = Pic::from_rgb(w, h, &v).oriented(o); if let Some(s) = small { match_tone(&mut pic, &s); } return Ok(Shot { pic, full, frames: vec![], developed: true }); } if small.is_none() { return Err(e); } return raw_file(d, want, false); }
         }
     }
     match preview(want) {

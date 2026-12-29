@@ -602,7 +602,7 @@ impl eframe::App for App {
         }
     }
     // the drivers of the graphics card can hang when they are unloaded after the bird models were used, so the program ends at once
-    fn on_exit(&mut self, _: Option<&eframe::glow::Context>) { self.save_cfg(); if crate::fetch::busy() { crate::fetch::stop(); std::thread::sleep(std::time::Duration::from_millis(450)); } sys::end(); }
+    fn on_exit(&mut self, _: Option<&eframe::glow::Context>) { self.save_cfg(); self.chat.hush(); self.chat.end_pull(); crate::own::end(); if crate::fetch::busy() { crate::fetch::stop(); std::thread::sleep(std::time::Duration::from_millis(450)); } sys::end(); }
 }
 impl App {
     fn keep_list(&mut self) -> (Vec<PathBuf>, Vec<PathBuf>) {

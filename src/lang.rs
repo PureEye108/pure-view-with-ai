@@ -22,6 +22,7 @@ pub fn living(latin: &str) -> Option<&'static str> {
 pub fn there() -> Vec<usize> { (0..LIST.len()).filter(|n| *n < 2 || file(*n).is_some()).collect() }
 /// Translated by a computer and not checked.
 pub fn auto() -> bool { NOW.load(Relaxed) > 1 }
+pub fn number() -> usize { NOW.load(Relaxed) }
 pub fn own_name() -> &'static str { LIST[NOW.load(Relaxed)][1] }
 pub fn english_name() -> &'static str { LIST[NOW.load(Relaxed)][2] }
 pub fn code() -> &'static str { match LIST[NOW.load(Relaxed)][0] { "zt" => "zh", c => c } }

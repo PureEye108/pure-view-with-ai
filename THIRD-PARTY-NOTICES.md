@@ -43,7 +43,11 @@ The source code of Pure View with Ai is under the MIT licence. It was written ne
 | `languages/*.txt` | translated with [MADLAD-400](https://huggingface.co/google/madlad400-3b-mt) | Apache-2.0 |
 | `languages/*.names` | Wikidata (CC0) and iNaturalist | as named |
 
-[ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT) and [DirectML](https://www.nuget.org/packages/Microsoft.AI.DirectML) (Microsoft licence, may be shipped with programs) run the models. The program can download [Ollama](https://ollama.com) (MIT) and a Qwen model (Apache-2.0) from ollama.com when the user asks for it.
+[ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT) and [DirectML](https://www.nuget.org/packages/Microsoft.AI.DirectML) (Microsoft licence, may be shipped with programs) run the models. The program can download [Ollama](https://ollama.com) (MIT) from its page on GitHub and a model (Qwen 3.5 by Alibaba or Gemma 4 by Google, both Apache-2.0) from ollama.com when the user asks for it. They are put into the folder `ai` next to the program.
+
+RAW files: [LibRaw](https://www.libraw.org) (LGPL-2.1 or CDDL-1.0), [rawler](https://github.com/dnglab/dnglab) (LGPL-2.1) and the VC-5 decoder of [GoPro GPR](https://github.com/gopro/gpr) (Apache-2.0 or MIT, in `vendor/gpr`).
+
+The news come from [Chim Về](https://chim-ve.pureeye.workers.dev/) and from the feeds of Google News, which may only be read for personal, non-commercial use. The program shows titles and links, nothing is stored on a server.
 
 The complete list with exact versions is in `Cargo.lock`. You can rebuild the app with another version of LibRaw: replace `vendor/LibRaw` and run `cargo build --release`.
 

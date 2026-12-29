@@ -1,0 +1,36 @@
+en|en-US|US|US:en|"migratory birds" OR "wild birds" OR birdwatching OR ornithology OR "rare bird"|Vietnam|bird,crane,stork,wildlife,eagle,owl,heron,duck,vulture,pheasant,egret
+vi|vi|VN|VN:vi|"chim di cư" OR "chim hoang dã" OR "loài chim" OR "ngắm chim"|"Việt Nam"|
+fr|fr|FR|FR:fr|"oiseaux migrateurs" OR "oiseaux sauvages" OR ornithologie OR ornithologue|Vietnam|oiseau,grue,cigogne,faune
+es|es|ES|ES:es|"aves migratorias" OR "aves silvestres" OR ornitología OR "observación de aves"|Vietnam|ave,aves,pajaro,grulla,ciguena
+de|de|DE|DE:de|Zugvögel OR Wildvögel OR Vogelbeobachtung OR Ornithologe OR Vogelschutz|Vietnam|vogel,vogl,kranich,storch,storche,reiher
+it|it|IT|IT:it|"uccelli migratori" OR "uccelli selvatici" OR birdwatching OR ornitologia|Vietnam|uccell,gru ,cicogn,airone
+pt|pt-BR|BR|BR:pt-419|"aves migratórias" OR "aves silvestres" OR ornitologia OR "observação de aves"|Vietnã|ave ,aves,passaro,grou,cegonha
+nl|nl|NL|NL:nl|trekvogels OR "wilde vogels" OR vogelaars OR Vogelbescherming|Vietnam|vogel,kraanvogel,ooievaar,reiger
+sv|sv|SE|SE:sv|flyttfåglar OR "vilda fåglar" OR fågelskådare OR ornitolog|Vietnam|fagel,fagl,trana,stork
+da|||||
+no|no|NO|NO:no|trekkfugler OR "ville fugler" OR fuglekikker OR ornitolog|Vietnam|fugl,trane,stork
+fi|fi|FI|FI:fi|muuttolinnut OR luonnonlinnut OR lintuharrastaja OR BirdLife|Vietnam|lintu,linnu,kurki,haikara
+pl|pl|PL|PL:pl|"ptaki wędrowne" OR "dzikie ptaki" OR ornitolog OR ornitolodzy|Wietnam|ptak,ptasi,żuraw,bocian
+cs|cs|CZ|CZ:cs|"stěhovaví ptáci" OR "volně žijící ptáci" OR ornitolog OR ornitologové|Vietnam|pták,ptác,ptáci,jeřáb,čáp 
+sk|sk|SK|SK:sk|"sťahovavé vtáky" OR vtáctvo OR ornitológ OR ornitológovia|Vietnam|vták,vtác,žeriav,bocian
+hu|hu|HU|HU:hu|"vándormadarak" OR vadmadarak OR madármegfigyelő OR ornitológus|Vietnám|madar,daru,golya
+ro|ro|RO|RO:ro|"păsări migratoare" OR "păsări sălbatice" OR ornitologi OR ornitolog|Vietnam|pasar,cocor,barza,berze
+bg|bg|BG|BG:bg|"прелетни птици" OR "диви птици" OR орнитолози OR орнитолог|Виетнам|птиц,жерав,щъркел
+el|el|GR|GR:el|"αποδημητικά πουλιά" OR "άγρια πουλιά" OR ορνιθολογική OR ορνιθολόγος|Βιετνάμ|πουλι,πτην,γεραν,πελαργ
+tr|tr|TR|TR:tr|"göçmen kuşlar" OR "yaban kuşları" OR "kuş gözlemciliği" OR ornitolog|Vietnam|kuş ,kuşlar,kuşu,turna,leylek
+ru|ru|RU|RU:ru|"перелетные птицы" OR "дикие птицы" OR орнитолог OR орнитологи|Вьетнам|птиц,журавл,аист
+uk|uk|UA|UA:uk|"перелітні птахи" OR "дикі птахи" OR орнітолог OR орнітологи|В'єтнам|птах,журавл,лелек
+hr|||||
+sr|sr|RS|RS:sr|"птице селице" OR "дивље птице" OR орнитолог OR "ptice selice"|Вијетнам|птиц,ptic,ждрал,рода
+sl|sl|SI|SI:sl|"ptice selivke" OR "divje ptice" OR ornitolog OR DOPPS|Vietnam|ptic,žerjav,štorklj
+lt|lt|LT|LT:lt|"migruojantys paukščiai" OR "laukiniai paukščiai" OR ornitologas OR ornitologai|Vietnamas|paukšt,gerv,gandr
+lv|lv|LV|LV:lv|gājputni OR "savvaļas putni" OR ornitologs OR ornitologi|Vjetnama|putn,dzērv,stārķ
+et|et|EE|EE:et|rändlinnud OR metslinnud OR ornitoloog OR linnuvaatleja|Vietnam|lind,linnu,kurg,kure
+ca|ca|ES|ES:ca|"aus migratòries" OR "ocells migratoris" OR ornitologia OR ornitòleg|Vietnam|ocell,aus ,grua,cigony
+id|id|ID|ID:id|"burung migran" OR "burung liar" OR "pengamatan burung" OR ornitologi|Vietnam|burung,bangau
+ms|ms|MY|MY:ms|"burung hijrah" OR "burung migrasi" OR "burung liar" OR "pemerhati burung"|Vietnam|burung,bangau
+zh|zh-CN|CN|CN:zh-Hans|候鸟 OR 野生鸟类 OR 观鸟 OR 鸟类学|越南|鸟,鹤,鹭,鹳
+zt|zh-TW|TW|TW:zh-Hant|候鳥 OR 野鳥 OR 賞鳥 OR 鳥類學|越南|鳥,鶴,鷺,鸛
+ja|ja|JP|JP:ja|渡り鳥 OR 野鳥 OR 探鳥会 OR 鳥類学|ベトナム|鳥,ツル,サギ,コウノトリ
+ko|ko|KR|KR:ko|철새 OR 야생조류 OR 탐조 OR 조류학|베트남|새 ,철새,조류,두루미,황새
+th|th|TH|TH:th|นกอพยพ OR นกป่า OR ดูนก OR นักปักษีวิทยา|เวียดนาม|นก

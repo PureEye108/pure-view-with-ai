@@ -1,6 +1,6 @@
 [package]
 name = "pure-view-with-ai"
-version = "1.1.1"
+version = "1.2.0"
 edition = "2021"
 description = "A photo viewer that names the birds in your photos, on your own computer"
 license = "MIT"
@@ -33,6 +33,7 @@ tiff = "0.11"
 raw-window-handle = "0.6"
 base64 = "0.22"
 sha2 = "0.10"
+rawler = { version = "0.8", default-features = false }
 # the film part (Memory Film Studio)
 jpeg-decoder = "0.3"
 flate2 = "1"
@@ -47,7 +48,7 @@ eframe = { version = "0.32", default-features = false, features = ["glow", "defa
 [target.'cfg(windows)'.dependencies]
 eframe = { version = "0.32", default-features = false, features = ["glow", "wgpu", "default_fonts"] }
 # the Direct3D part, used when a PC has no OpenGL
-windows = { version = "0.62", features = ["Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_System_SystemInformation"] }
+windows = { version = "0.62", features = ["Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_System_SystemInformation", "Win32_System_JobObjects", "Win32_Security", "Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Threading"] }
 wgpu = { version = "25", default-features = false, features = ["dx12", "wgsl"] }
 
 [build-dependencies]

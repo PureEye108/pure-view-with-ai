@@ -827,7 +827,6 @@ A key is kept. Paste a new one to change it.|Đã lưu một khóa. Dán khóa m
 Paste your key here (Ctrl+V)|Dán khóa vào đây (Ctrl+V)
 Keep the key and use this AI|Lưu khóa và dùng AI này
 Forget the key|Xóa khóa
-Look again|Tìm lại
 The key is kept only in the password store of this computer.|Khóa chỉ được lưu trong kho mật khẩu của máy này.
 The AI may search the internet|AI được tìm trên mạng
 The search service Tavily gets only the words of the search. It is free, with a limit. A free key of your own gives 1,000 searches a month.|Dịch vụ tìm kiếm Tavily chỉ nhận các từ tìm kiếm. Miễn phí, có giới hạn. Khóa miễn phí của riêng bạn cho 1.000 lượt tìm mỗi tháng.
@@ -836,9 +835,7 @@ Keep the key|Lưu khóa
 Translated by a computer, not checked by a person. English is shown where a text is missing.|Do máy dịch, chưa có người kiểm tra. Chỗ nào thiếu sẽ hiện tiếng Anh.
 Search a language|Tìm ngôn ngữ
 Names of birds and animals: Wikidata and iNaturalist. Where one is missing, the English name is shown.|Tên chim và động vật: Wikidata và iNaturalist. Thiếu tên nào thì hiện tên tiếng Anh.
-Get this model|Tải mô hình này
 Weather comes from Open-Meteo, which gets only the name of the place.|Thời tiết lấy từ Open-Meteo, dịch vụ này chỉ nhận tên địa điểm.
-Bird name|Tên chim
 Which bird is it? See the name or correct it|Đây là chim gì? Xem tên hoặc sửa tên
 Another download is running.|Đang tải một tệp khác.
 The heavy bird model|Mô hình chim loại nặng
@@ -868,17 +865,9 @@ Everything you sent was deleted.|Đã xóa hết những gì bạn gửi.
 It could not be deleted. Please try again later.|Chưa xóa được. Vui lòng thử lại sau.
 Please install Ollama from its web page, then click “Look again”.|Vui lòng cài Ollama từ trang web, rồi bấm “Tìm lại”.
 The file from Ollama could not be checked, so it was not used.|Không kiểm tra được tệp của Ollama nên không dùng.
-Ollama could not be installed.|Không cài được Ollama.
 The AI is ready. Ask your first question.|AI đã sẵn sàng. Hãy đặt câu hỏi đầu tiên.
-Step 1 of 3: getting the free program Ollama|Bước 1/3: đang tải chương trình miễn phí Ollama
-Step 2 of 3: installing it|Bước 2/3: đang cài đặt
-Step 3 of 3: getting the AI model|Bước 3/3: đang tải mô hình AI
 You can go on working.|Bạn cứ tiếp tục làm việc.
-Get the free AI|Tải AI miễn phí
 Web page of Ollama|Trang web của Ollama
-One click gets everything: the free program Ollama (about 1.5 GB) and an AI model. After that the talk works without the internet.|Một lần bấm là có đủ: chương trình miễn phí Ollama (khoảng 1,5 GB) và một mô hình AI. Sau đó trò chuyện được cả khi không có mạng.
-Ollama is here, but it has no model yet.|Đã có Ollama nhưng chưa có mô hình.
-The AI model that fits this computer:|Mô hình AI hợp với máy này:
 This model is weak and often invents things.|Mô hình này yếu và hay bịa.
 Open the AI helper|Mở trợ lý AI
 Close the AI helper|Đóng trợ lý AI
@@ -892,7 +881,6 @@ First birds of this season|Những con chim đầu mùa
 Looking for news ...|Đang tìm tin ...
 The internet is switched off here.|Mạng đang tắt ở đây.
 Look for news when the program starts|Tìm tin mới khi mở chương trình
-From the website Chim Ve. Nothing about you or your photos is sent.|Lấy từ trang web Chim Về. Không gửi gì về bạn hay ảnh của bạn.
 The website shows on a map which birds are in Vietnam now, and where to find them.|Trang web có bản đồ cho biết chim nào đang ở Việt Nam và tìm ở đâu.
 What is new about birds? Tell me the news.|Có tin gì mới về chim? Kể cho tôi nghe.
 Vietnam|Việt Nam
@@ -976,3 +964,42 @@ written by you|do bạn gắn
 Place|Địa điểm
 Where was this photo taken? (P)|Ảnh này chụp ở đâu? (P)
 Making the film:|Đang làm phim:
+Small and quick. Simple questions; makes more mistakes.|Nhỏ và nhanh. Hợp câu hỏi đơn giản; hay sai hơn.
+Quick, also on a computer without a strong graphics card.|Nhanh, kể cả trên máy không có card đồ họa mạnh.
+Good answers, looks things up by itself. Fits most computers.|Trả lời tốt, tự tra cứu. Hợp với đa số máy.
+The cleverest here. Needs a graphics card with 10 GB or more.|Thông minh nhất ở đây. Cần card đồ họa 10 GB trở lên.
+There is not enough free space on the disk. Needed:|Ổ đĩa không đủ chỗ trống. Cần:
+This model is too large for this computer.|Mô hình này quá lớn so với máy này.
+no strong graphics card|không có card đồ họa mạnh
+free on the disk|còn trống trên ổ đĩa
+Room for Windows, for opening RAW photos and for the bird models is already taken off.|Đã trừ sẵn phần cho Windows, cho việc mở ảnh RAW và cho các mô hình nhận dạng chim.
+This computer has too little memory or disk space for an AI of its own. Choose an AI on the internet above; the rest of the program works as before.|Máy này không đủ RAM hoặc chỗ trống để chạy AI riêng. Hãy chọn một AI trên mạng ở trên; các phần khác của chương trình vẫn chạy như cũ.
+Already here|Đã có
+Quick on this computer|Chạy nhanh trên máy này
+Quick; takes turns with the bird models on the graphics card|Chạy nhanh; thay phiên với mô hình nhận dạng chim trên card đồ họa
+Works, but slowly: an answer can take a minute or more|Chạy được nhưng chậm: mỗi câu trả lời có thể mất một phút hoặc hơn
+Too large for this computer|Quá lớn so với máy này
+Not enough free space on the disk|Ổ đĩa không đủ chỗ trống
+Suggested for this computer|Nên chọn cho máy này
+Everything goes into this folder, nothing is installed in Windows:|Mọi thứ nằm trong thư mục này, không cài gì vào Windows:
+Download and set up|Tải về và cài đặt
+Step 1 of 2: getting the free program Ollama|Bước 1/2: đang tải chương trình miễn phí Ollama
+Step 2 of 2: getting the AI model|Bước 2/2: đang tải mô hình AI
+You need not repair that: the program can get an AI of its own.|Bạn không cần sửa lỗi đó: chương trình có thể tải AI riêng của nó.
+There is no AI on this computer yet. Choose one, the program gets it and sets it up. After that it works without the internet.|Máy này chưa có AI. Hãy chọn một mô hình, chương trình sẽ tải về và cài đặt. Sau đó AI chạy được cả khi không có mạng.
+This AI lives in the folder of the program:|AI này nằm trong thư mục của chương trình:
+Delete this model from the disk:|Xóa mô hình này khỏi ổ đĩa:
+Delete this model|Xóa mô hình này
+Get another model|Tải mô hình khác
+International|Quốc tế
+No news at the moment.|Hiện chưa có tin nào.
+The same news seen from many countries, on a map (in English).|Cùng những tin đó qua góc nhìn của nhiều nước, trên bản đồ (tiếng Anh).
+There is nothing in your language, so these are in English.|Không có tin bằng ngôn ngữ của bạn nên đây là tin tiếng Anh.
+in English|tiếng Anh
+From the website Chim Ve and from Google News, in the language of the program. Nothing about you or your photos is sent.|Lấy từ trang web Chim Về và Google News, theo ngôn ngữ của chương trình. Không gửi gì về bạn hay ảnh của bạn.
+Bird or animal?|Chim, thú gì?
+Name of the bird or animal in this photo (N)|Tên chim hoặc thú trong ảnh này (N)
+Go through the photos of the folder whose name is not sure (Q)|Xem lại những ảnh trong thư mục chưa chắc tên (Q)
+News|Tin tức
+so much of the graphics card is used by other programs just now. Close games, video and picture programs when the AI is slow.|là phần bộ nhớ card đồ họa mà các chương trình khác đang dùng. Hãy tắt game, phần mềm dựng phim, chỉnh ảnh nếu AI chạy chậm.
+slower now: other programs fill the graphics card|đang chậm hơn: các chương trình khác chiếm hết card đồ họa

@@ -3,7 +3,7 @@ name: Try the download
 on:
   workflow_dispatch:
     inputs:
-      tag: { default: v1.1.1 }
+      tag: { default: v1.2.0 }
       ai: { description: Also get Ollama and a model, type: boolean, default: true }
 permissions: { contents: read }
 jobs:
@@ -45,10 +45,13 @@ jobs:
         run: |
           $p = Start-Process -FilePath $env:APP -ArgumentList '--get-heavy' -RedirectStandardOutput h.txt -RedirectStandardError h.err -PassThru -Wait -WindowStyle Hidden; Get-Content h.txt, h.err; if (-not (Select-String -Path h.txt -SimpleMatch 'heavy ok: true')) { throw 'heavy' }
           $p = Start-Process -FilePath $env:APP -ArgumentList '--birds TH --level 3 --no-card C:\birds\kingfisher.jpg C:\birds\hornbill.jpg' -RedirectStandardOutput l3.txt -RedirectStandardError l3.err -PassThru -Wait -WindowStyle Hidden; Get-Content l3.txt; if (-not (Select-String -Path l3.txt -SimpleMatch 'Halcyon smyrnensis')) { throw 'heavy names' }
+      - name: News in the language of the program
+        run: |
+          foreach ($l in 'en', 'vi') { $p = Start-Process -FilePath $env:APP -ArgumentList "--news --lang $l" -RedirectStandardOutput n.txt -RedirectStandardError n.err -PassThru -Wait -WindowStyle Hidden; Get-Content n.txt -Encoding UTF8 | Select-Object -First 4; Get-Content n.txt -Encoding UTF8 | Select-Object -Last 1; Get-Content n.err; if ($p.ExitCode) { throw 'news' }; $env:PVAI_DATA = "C:\dn$l"; New-Item -ItemType Directory -Force $env:PVAI_DATA | Out-Null }
       - name: The free AI, one click
         if: inputs.ai
         run: |
-          $p = Start-Process -FilePath $env:APP -ArgumentList '--setup-ai' -RedirectStandardOutput a.txt -RedirectStandardError a.err -PassThru -WindowStyle Hidden; if (-not $p.WaitForExit(1500000)) { $p.Kill(); Get-Content a.txt, a.err; throw 'too slow' }; Get-Content a.txt, a.err; if (-not (Select-String -Path a.txt -SimpleMatch 'Yes(')) { throw 'the AI is not ready' }
+          $p = Start-Process -FilePath $env:APP -ArgumentList '--setup-ai' -RedirectStandardOutput a.txt -RedirectStandardError a.err -PassThru -WindowStyle Hidden; if (-not $p.WaitForExit(1500000)) { $p.Kill(); Get-Content a.txt, a.err; throw 'too slow' }; Get-Content a.txt, a.err; if (-not (Select-String -Path a.txt -SimpleMatch 'Yes(')) { throw 'the AI is not ready' }; $ai = Join-Path $env:DIR 'ai'; if (-not (Test-Path "$ai\ollama\ollama.exe") -or -not (Test-Path "$ai\models\blobs")) { throw 'not in the folder of the program' }; if (Get-Process ollama -ErrorAction SilentlyContinue) { throw 'the AI is still running after the program' }; if (Test-Path "$env:LOCALAPPDATA\Programs\Ollama") { throw 'something was installed in Windows' }
           $p = Start-Process -FilePath $env:APP -ArgumentList '--ask "When does the Black-faced Spoonbill come to Vietnam?"' -RedirectStandardOutput q.txt -RedirectStandardError q.err -PassThru -WindowStyle Hidden; if (-not $p.WaitForExit(900000)) { $p.Kill(); 'the answer took longer than 15 minutes on this small computer' }; Get-Content q.txt, q.err -Encoding UTF8
       - name: Sending to the server
         run: |

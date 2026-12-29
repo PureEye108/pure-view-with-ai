@@ -137,8 +137,11 @@ impl Brain {
     }
     fn gpu(&self) -> bool { self.trace.gpu }
 }
+/// Takes the models out of the memory of the graphics card, if they are not at work.
+pub fn rest() { if let Ok(mut b) = BRAIN.try_lock() { *b = None; } }
 /// Looks at a bird that was cut out.
 pub fn look(c: &Pic, m: &Maps) -> Result<Look, String> {
+    crate::own::birds_turn();
     let want = level(); let mut b = lock(&BRAIN); if b.as_ref().is_none_or(|b| b.level != want) { *b = None; *b = Some(Brain::open(want)?); } let r = b.as_mut().unwrap().look(c, m);
     // the graphics card can fail while running (driver, too little memory): from now on the processor
     if let Err(e) = &r { store::log(&format!("naming: {e}")); if b.as_ref().unwrap().gpu() { NO_CARD.store(true, SeqCst); *b = None; *b = Some(Brain::open(want)?); return b.as_mut().unwrap().look(c, m); } *b = None; } r

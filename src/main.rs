@@ -1,6 +1,6 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 //! Pure View with Ai: looks at photos quickly, rates, compares, edits and converts them.
-mod ai; mod batch; mod brain; mod chimve; mod decode; mod deep; mod edit; mod extra; mod fetch; mod film; mod focus; mod know; mod lang; mod meta; mod place; mod raw; mod report; mod save; mod store; mod subject; mod sys; mod ui;
+mod ai; mod batch; mod brain; mod chimve; mod decode; mod deep; mod edit; mod extra; mod fetch; mod film; mod focus; mod know; mod lang; mod meta; mod own; mod place; mod raw; mod report; mod save; mod store; mod subject; mod sys; mod ui;
 use std::path::{Path, PathBuf};
 
 /// Commands without a window, also used by the tests:
@@ -45,7 +45,8 @@ fn cli(a: &[String]) -> Result<(), String> {
         println!("{:.1} s\n{}\n{:?}", t.elapsed().as_secs_f32(), r.text, r.pages); println!("{}", ai::where_is()); return Ok(());
     }
     // gets Ollama and the model without a window, for tests
-    if a.iter().any(|x| x == "--setup-ai") { let last = std::cell::Cell::new(-1i32); ai::install(&Default::default(), |s, x| { let n = s as i32 * 100 + (x * 10.0) as i32 * 10; if n != last.get() { last.set(n); println!("step {s}: {:.0} %", x * 100.0); } })?; println!("{:?}", ai::ready(0)); return Ok(()); }
+    if a.iter().any(|x| x == "--setup-ai") { let last = std::cell::Cell::new(-1i32); let id = opt("--model").unwrap_or_else(|| ai::small().into()); println!("{:?}\nadvice: {:?}, folder {}", own::Pc::here(), own::Pc::here().best().map(|m| m.id), own::dir().display()); for m in &own::MODELS { println!("{} {:?}", m.id, own::Pc::here().fit(m)); } ai::install(&id, &Default::default(), |s, x| { let n = s as i32 * 100 + (x * 10.0) as i32 * 10; if n != last.get() { last.set(n); println!("step {s}: {:.0} %", x * 100.0); } })?; println!("{:?}", ai::ready(0)); return Ok(()); }
+    if a.iter().any(|x| x == "--news") { if let Some(n) = opt("--lang").and_then(|c| lang::LIST.iter().position(|l| l[0] == c)) { lang::set(n); } let p = chimve::news(true)?; for n in &p.news { println!("{} {} {} | {} | {}", n.kind, n.english, n.day, n.title, n.from); } println!("{} news, {} first birds", p.news.len(), p.first.len()); return Ok(()); }
     if a.iter().any(|x| x == "--get-heavy") { fetch::now(&fetch::HEAVY)?; println!("heavy ok: {}", brain::have(3)); return Ok(()); }
     if a.iter().any(|x| x == "--report-test") { let c = report::Cfg { id: "0".repeat(32), names: true, errors: true, asked: true, log_at: 0 }; let s = store::Store::open(); report::names(&c, vec![report::Name { was: Some(("Alcedo atthis".into(), 0.91)), sure: "Probably".into(), list: vec!["Alcedo atthis".into()], right: Some("Halcyon smyrnensis".into()), country: "VN-2".into(), month: 5, level: 1, key: String::new() }], &s); println!("sent {}", report::all()); return report::message(&c.id, "Test message from the program", true); }
     if let Some(c) = opt("--birds") {
@@ -74,10 +75,10 @@ fn cli(a: &[String]) -> Result<(), String> {
 }
 fn main() {
     #[cfg(windows)] note_crashes();
-    std::panic::set_hook(Box::new(|i| store::log(&format!("error: {i}"))));
+    std::panic::set_hook(Box::new(|i| { /* the second RAW reader gives up in this way; that is caught */ if !i.location().is_some_and(|l| l.file().contains("rawler")) { store::log(&format!("error: {i}")) } }));
     let _ = std::fs::create_dir_all(store::data_dir());
     let a: Vec<String> = std::env::args().skip(1).collect();
-    if a.iter().any(|x| x.starts_with("--")) { brain::join(); if let Err(e) = cli(&a) { eprintln!("{e}"); std::process::exit(1); } return; }
+    if a.iter().any(|x| x.starts_with("--")) { brain::join(); let r = cli(&a); own::end(); if let Err(e) = r { eprintln!("{e}"); std::process::exit(1); } return; }
     store::log(concat!("start ", env!("CARGO_PKG_VERSION"))); sys::taskbar_name(); std::thread::spawn(brain::join);
     let r = std::panic::catch_unwind(|| ui::run(a.first().map(PathBuf::from))).unwrap_or_else(|_| Err("The window failed.".into()));
     if let Err(e) = r {
